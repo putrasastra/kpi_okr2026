@@ -1,0 +1,142 @@
+import React from "react";
+import { Spinner } from "flowbite-react";
+
+export interface Column {
+  header: string;
+  accessor: string;
+  cell?: (item: any) => React.ReactNode;
+}
+
+interface DataTableProps {
+  data: any[] | undefined;
+  columns: Column[];
+  isPending?: boolean;
+  isError?: boolean;
+  refetch?: () => void;
+  showNumbering?: boolean; 
+  currentPage?: number;
+  pageSize?: number;
+}
+
+const DataTableComponent: React.FC<DataTableProps> = ({
+  data = [],
+  columns,
+  isPending = false,
+  isError = false,
+  refetch,
+  showNumbering = false,
+  currentPage = 1,
+  pageSize = 10,
+}) => {
+  return (
+    <div>
+      {/* Loading State */}
+      {isPending && (
+        <div className="text-center py-6">
+          <Spinner aria-label="Loading data" />
+        </div>
+      )}
+
+      {/* Error State */}
+      {isError && (
+        <div className="mb-4 rounded-lg bg-red-100 p-4 text-red-800">
+          <p className="font-medium">Failed to load data</p>
+          {refetch && (
+            <button
+              onClick={() => refetch()}
+              className="mt-2 rounded bg-red-700 px-3 py-1 text-sm text-white hover:bg-red-800"
+            >
+              Try again
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Table for Desktop View */}
+      {!isPending && !isError && (
+        <div className="overflow-x-auto">
+          <table className="hidden w-full md:table">
+            <thead className="bg-gray-50 text-xs text-gray-800 uppercase">
+              <tr>
+                {/* Add the No column if showNumbering is true */}
+                {showNumbering && (
+                  <th className="px-5 py-3 text-start w-16">No</th>
+                )}
+                {columns.map((column, index) => (
+                  <th key={index} className="px-5 py-3 text-start">
+                    {column.header}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="text-sm font-normal text-gray-500">
+              {data && data.length > 0 ? (
+                data.map((item, rowIndex) => (
+                  <tr key={rowIndex} className="border-b border-gray-100">
+                    {/* Add the row number if showNumbering is true */}
+                    {showNumbering && (
+                      <td className="px-5 py-4 text-start">
+                        {(currentPage - 1) * pageSize + rowIndex + 1}
+                      </td>
+                    )}
+                    {columns.map((column, colIndex) => (
+                      <td key={colIndex} className="px-5 py-4 text-start capitalize">
+                        {column.cell ? column.cell(item) : item[column.accessor]}
+                      </td>
+                    ))}
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td
+                    colSpan={showNumbering ? columns.length + 1 : columns.length}
+                    className="px-5 py-8 text-center text-gray-500"
+                  >
+                    No data available
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+
+          {/* Mobile Cards View */}
+          <div className="md:hidden space-y-4">
+            {data && data.length > 0 ? (
+              data.map((item, index) => (
+                <div key={index} className="border rounded-lg border-gray-200 p-4">
+                  <div className="grid grid-cols-2 gap-2 text-sm">
+                    {/* Add the row number if showNumbering is true */}
+                    {showNumbering && (
+                      <>
+                        <div className="font-medium text-gray-800">No</div>
+                        <div className="text-gray-500">
+                          {(currentPage - 1) * pageSize + index + 1}
+                        </div>
+                      </>
+                    )}
+                    {columns.map((column, colIndex) => (
+                      <React.Fragment key={colIndex}>
+                        <div className="font-medium text-gray-800">
+                          {column.header}
+                        </div>
+                        <div className="text-gray-500 capitalize">
+                          {column.cell ? column.cell(item) : item[column.accessor]}
+                        </div>
+                      </React.Fragment>
+                    ))}
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="text-center py-8 text-gray-500">
+                No data available
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default DataTableComponent;

@@ -1,0 +1,115 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Alert, Button, Card, Label, Spinner, TextInput } from "flowbite-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { HiInformationCircle } from "react-icons/hi";
+import { signIn } from "next-auth/react";
+
+export default function LoginPage() {
+  const router = useRouter();
+
+  const [formData, setFormData] = useState({
+    username: "",
+    password: "",
+  });
+
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { id, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [id]: value,
+    }));
+  };
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+
+    const result = await signIn("credentials", {
+      username: formData.username,
+      password: formData.password,
+      redirect: false,
+    });
+
+    if (result?.error) {
+      setError("Login gagal. Periksa kembali username dan password Anda.");
+      setLoading(false);
+    } else {
+      router.push("/home");
+    }
+  };
+
+  return (
+    <div className="flex h-screen w-screen items-center justify-center bg-gray-100">
+      <Card className="w-sm">
+        <h1 className="text-xl font-bold text-blue-600">Ads Budget</h1>
+        <h1 className="font-poppins text-2xl font-bold">Welcome Back</h1>
+        <h2 className="text-gray-400">
+          Gunakan akun sellin untuk login. Belum memiliki akun?{" "}
+          <span className="font-medium text-blue-600">
+            <Link href="register">Contact Admin</Link>
+          </span>
+        </h2>
+
+        {error && (
+          <Alert
+            color="failure"
+            icon={HiInformationCircle}
+            onDismiss={() => setError("")}
+          >
+            <span className="font-medium">Login failed!</span> {error}
+          </Alert>
+        )}
+
+        <form className="flex flex-col gap-4" onSubmit={handleLogin}>
+          <div>
+            <div className="mb-2 block">
+              <Label htmlFor="username">Your username</Label>
+            </div>
+            <TextInput
+              id="username"
+              type="text"
+              placeholder="admin01"
+              value={formData.username}
+              onChange={handleChange}
+              required
+            />
+          </div>
+          <div>
+            <div className="mb-2 block">
+              <Label htmlFor="password">Your password</Label>
+            </div>
+            <TextInput
+              id="password"
+              type="password"
+              placeholder="********"
+              value={formData.password}
+              onChange={handleChange}
+              required
+            />
+          </div>
+          <Button
+            type="submit"
+            className="mt-4 cursor-pointer"
+            disabled={loading}
+          >
+            {loading ? (
+              <div className="flex items-center">
+                <Spinner size="sm" />
+                <span className="ml-2">Loading...</span>
+              </div>
+            ) : (
+              "Masuk"
+            )}
+          </Button>
+        </form>
+      </Card>
+    </div>
+  );
+}

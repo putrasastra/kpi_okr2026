@@ -1,0 +1,163 @@
+"use client";
+
+import DataTableComponent from "@/components/Utilities/dataTable";
+import { getAllCampaigns, deleteCampaigns, createCampaigns, updateCampaigns } from "@/services/campaign-services";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { FaTable, FaPencilAlt, FaTrashAlt } from "react-icons/fa";
+import ConfirmationModal from "@/components/Utilities/ConfirmModal";
+import InputCampaignModal, { CampaignFormValues } from "@/components/Utilities/InputCampaignModal";
+import { usePathname } from "next/navigation";
+import { Button } from "flowbite-react";
+import { HiOutlinePlusCircle } from "react-icons/hi";
+
+const MasterCampaignPage = () => {
+  const queryClient = useQueryClient();
+
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [campaignToDelete, setCampaignToDelete] = useState<number | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingCampaign, setEditingCampaign] = useState<{ id: number; name: string } | null>(null);
+
+  const { data, refetch, isPending, isError } = useQuery({
+    queryKey: ["campaign"],
+    queryFn: () => getAllCampaigns(),
+    retry: 1,
+    retryDelay: 1000,
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: deleteCampaigns,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["campaign"] });
+    },
+  });
+
+  const createMutation = useMutation({
+    mutationFn: createCampaigns,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["campaign"] });
+      setIsModalOpen(false);
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }: { id: number; data: CampaignFormValues }) => updateCampaigns(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["campaign"] });
+      setIsModalOpen(false);
+      setEditingCampaign(null);
+    },
+  });
+
+  const handleEdit = (id: number, name: string) => {
+    setEditingCampaign({ id, name });
+    setIsModalOpen(true);
+  };
+
+  const handleDelete = (id: number) => {
+    setCampaignToDelete(id);
+    setShowDeleteModal(true);
+  };
+
+  const confirmDelete = () => {
+    if (campaignToDelete) {
+      deleteMutation.mutate(campaignToDelete);
+      setShowDeleteModal(false);
+      setCampaignToDelete(null);
+    }
+  };
+
+  const handleOpenModal = (campaign?: { id: number; name: string }) => {
+    if (campaign) {
+      setEditingCampaign(campaign);
+    } else {
+      setEditingCampaign(null);
+    }
+    setIsModalOpen(true);
+  };
+
+  const handleSubmit = (values: CampaignFormValues) => {
+    if (editingCampaign) {
+      updateMutation.mutate({ id: editingCampaign.id, data: values });
+    } else {
+      createMutation.mutate(values);
+    }
+  };
+
+  const columns = [
+    {
+      header: "Nama Campaign",
+      accessor: "name",
+    },
+    {
+      header: "Act",
+      accessor: "act",
+      cell: (item: any) => (
+        <div className="flex justify-start gap-2">
+          <button
+            onClick={() => handleEdit(item.id, item.name)}
+            className="cursor-pointer rounded bg-blue-50 p-1.5 text-blue-500 transition-colors hover:bg-blue-100"
+            title="Edit"
+          >
+            <FaPencilAlt size={14} />
+          </button>
+          <button
+            onClick={() => handleDelete(item.id)}
+            className="cursor-pointer rounded bg-red-50 p-1.5 text-red-500 transition-colors hover:bg-red-100"
+            title="Delete"
+          >
+            <FaTrashAlt size={14} />
+          </button>
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <div className="space-y-7 rounded-lg bg-white p-4 shadow-md">
+      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+        <div className="flex items-center gap-2">
+          <FaTable className="text-blue-800" />
+          <h1 className="text-lg font-medium">Data Campaign</h1>
+        </div>
+        <Button
+          size="sm"
+          className="w-full cursor-pointer bg-blue-800 font-normal shadow hover:bg-blue-900 md:w-fit"
+          onClick={() => handleOpenModal()}
+        >
+          <HiOutlinePlusCircle className="mr-2 h-5 w-5" />
+          Tambah Campaign
+        </Button>
+      </div>
+
+      <DataTableComponent
+        data={data?.data}
+        columns={columns}
+        isPending={isPending}
+        isError={isError}
+        refetch={refetch}
+        showNumbering={true}
+        currentPage={1}
+        pageSize={10}
+      />
+
+      <ConfirmationModal
+        show={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={confirmDelete}
+        message="Are you sure you want to delete this campaign?"
+      />
+
+      <InputCampaignModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onSubmit={handleSubmit}
+        initialValues={editingCampaign ? { name: editingCampaign.name } : undefined}
+        isEdit={!!editingCampaign}
+      />
+    </div>
+  );
+};
+
+export default MasterCampaignPage;
