@@ -74,10 +74,12 @@ export default function InputPage() {
   };
 
   return (
-    <div className="space-y-7 rounded-lg bg-white p-4 shadow-md">
+    <div className="space-y-7 rounded-lg bg-white p-4 shadow-md transition-colors duration-200 dark:bg-gray-800">
       <div className="flex items-center gap-2">
-        <FaNewspaper className="text-blue-800" />
-        <h1 className="text-lg font-medium">Input Budget</h1>
+        <FaNewspaper className="text-primary-500 transition-colors duration-200 dark:text-gray-100" />
+        <h1 className="text-lg font-medium transition-colors duration-200 dark:text-gray-100">
+          Input Budget
+        </h1>
       </div>
 
       <Formik
@@ -90,7 +92,7 @@ export default function InputPage() {
             <div className="space-y-2">
               <label
                 htmlFor="title"
-                className="block text-sm font-medium text-gray-900"
+                className="block text-sm font-medium text-gray-900 dark:text-gray-200"
               >
                 Judul <span className="text-red-500">*</span>
               </label>
@@ -113,7 +115,7 @@ export default function InputPage() {
             <div className="space-y-2">
               <label
                 htmlFor="campaign_id"
-                className="block text-sm font-medium text-gray-900"
+                className="block text-sm font-medium text-gray-900 dark:text-gray-200"
               >
                 Tujuan Campaign <span className="text-red-500">*</span>
               </label>
@@ -148,7 +150,7 @@ export default function InputPage() {
             <div className="space-y-2">
               <label
                 htmlFor="platform"
-                className="block text-sm font-medium text-gray-900"
+                className="block text-sm font-medium text-gray-900 dark:text-gray-200"
               >
                 Platform <span className="text-red-500">*</span>
               </label>
@@ -183,7 +185,7 @@ export default function InputPage() {
             <div className="space-y-2">
               <label
                 htmlFor="amount"
-                className="block text-sm font-medium text-gray-900"
+                className="block text-sm font-medium text-gray-900 dark:text-gray-200"
               >
                 Jumlah Budget <span className="text-red-500">*</span>
               </label>
@@ -208,7 +210,7 @@ export default function InputPage() {
             <div className="space-y-2">
               <label
                 htmlFor="target_audience"
-                className="block text-sm font-medium text-gray-900"
+                className="block text-sm font-medium text-gray-900 dark:text-gray-200"
               >
                 Target Audience <span className="text-red-500">*</span>
               </label>
@@ -230,7 +232,7 @@ export default function InputPage() {
             </div>
 
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-900">
+              <label className="block text-sm font-medium text-gray-900 dark:text-gray-200">
                 Periode Kampanye <span className="text-red-500">*</span>
               </label>
               <DatePicker
@@ -254,7 +256,7 @@ export default function InputPage() {
             <div className="space-y-2 md:col-span-2">
               <label
                 htmlFor="description"
-                className="block text-sm font-medium text-gray-900"
+                className="block text-sm font-medium text-gray-900 dark:text-gray-200"
               >
                 Deskripsi
               </label>
@@ -303,7 +305,7 @@ export default function InputPage() {
               <Button
                 onClick={handleCancel}
                 outline
-                className="w-full cursor-pointer border-red-500 font-normal text-red-500 shadow hover:border-red-500 hover:bg-red-50 hover:text-red-600 md:w-fit"
+                className="w-full cursor-pointer border-red-500 font-normal text-red-500 shadow hover:border-red-500 hover:bg-red-50 hover:text-red-600 md:w-fit dark:border-gray-600 dark:text-gray-300 dark:hover:border-gray-600 dark:hover:bg-gray-700"
                 type="button"
               >
                 <FaXmark className="mr-2 h-5 w-5" />
@@ -311,7 +313,7 @@ export default function InputPage() {
               </Button>
               <Button
                 type="submit"
-                className="w-full cursor-pointer bg-blue-800 font-normal shadow hover:bg-blue-900 md:w-fit"
+                className="bg-primary-500 hover:bg-primary-600 dark:bg-gray-500 w-full cursor-pointer font-normal shadow md:w-fit hover:dark:bg-gray-600"
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (

@@ -34,7 +34,7 @@ export default function RootLayout({
         <ThemeModeScript />
       </head>
       <body className={`${roboto.variable}`}>
-        <main className="min-h-screen bg-gray-100">
+        <main className="min-h-screen bg-gray-100 transition-colors duration-200 dark:bg-gray-900">
           <TanstackProviders>{children}</TanstackProviders>
         </main>
       </body>

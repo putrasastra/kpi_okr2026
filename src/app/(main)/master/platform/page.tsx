@@ -86,7 +86,12 @@ const MasterPlatformPage = () => {
     }
   };
 
-  const handleOpenModal = (platform?: { id: number; name: string, icon_url: string, color_code: string }) => {
+  const handleOpenModal = (platform?: {
+    id: number;
+    name: string;
+    icon_url: string;
+    color_code: string;
+  }) => {
     if (platform) {
       setEditingPlatform(platform);
     } else {
@@ -123,14 +128,14 @@ const MasterPlatformPage = () => {
         <div className="flex justify-start gap-2">
           <button
             onClick={() => handleEdit(item)}
-            className="cursor-pointer rounded bg-blue-50 p-1.5 text-blue-500 transition-colors hover:bg-blue-100"
+            className="cursor-pointer rounded bg-blue-50 p-1.5 text-blue-500 transition-colors hover:bg-blue-100 dark:bg-gray-700 dark:hover:bg-gray-600"
             title="Edit"
           >
             <FaPencilAlt size={14} />
           </button>
           <button
             onClick={() => handleDelete(item.id)}
-            className="cursor-pointer rounded bg-red-50 p-1.5 text-red-500 transition-colors hover:bg-red-100"
+            className="cursor-pointer rounded bg-red-50 p-1.5 text-red-500 transition-colors hover:bg-red-100 dark:bg-gray-700 dark:hover:bg-gray-600"
             title="Delete"
           >
             <FaTrashAlt size={14} />
@@ -141,15 +146,17 @@ const MasterPlatformPage = () => {
   ];
 
   return (
-    <div className="space-y-7 rounded-lg bg-white p-4 shadow-md">
+    <div className="space-y-7 rounded-lg bg-white p-4 shadow-md transition-colors duration-200 dark:bg-gray-800">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div className="flex items-center gap-2">
-          <FaTable className="text-blue-800" />
-          <h1 className="text-lg font-medium">Data Platform</h1>
+          <FaTable className="text-blue-800 transition-colors duration-200 dark:text-gray-100" />
+          <h1 className="text-lg font-medium transition-colors duration-200 dark:text-gray-100">
+            Data Platform
+          </h1>
         </div>
         <Button
           size="sm"
-          className="w-full cursor-pointer bg-blue-800 font-normal shadow hover:bg-blue-900 md:w-fit"
+          className="w-full cursor-pointer bg-blue-800 font-normal shadow hover:bg-blue-900 md:w-fit dark:bg-gray-700 dark:hover:bg-gray-600"
           onClick={() => handleOpenModal()}
         >
           <HiOutlinePlusCircle className="mr-2 h-5 w-5" />

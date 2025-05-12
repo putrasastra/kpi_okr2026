@@ -62,8 +62,8 @@ export default function HomePage() {
     {
       id: "total_budget",
       title: "Total Budget Periode Ini",
-      icon: <FaWallet className="h-8 w-8 text-blue-500" />,
-      textColor: "text-blue-500",
+      icon: <FaWallet className="h-8 w-8 text-primary-500" />,
+      textColor: "text-primary-500",
     },
     {
       id: "total_request_amount",
@@ -194,10 +194,12 @@ export default function HomePage() {
         {itemsDashboard.map((item, index) => (
           <div
             key={index}
-            className="flex items-center justify-between gap-4 rounded-xl bg-white p-4 shadow-md"
+            className="flex items-center justify-between gap-4 rounded-xl bg-white p-4 shadow-md transition-colors duration-200 dark:bg-gray-800"
           >
             <div className="space-y-3">
-              <h1 className="text-sm text-gray-500">{item.title}</h1>
+              <h1 className="text-sm text-gray-500 dark:text-gray-300">
+                {item.title}
+              </h1>
               <h1 className={`text-2xl font-bold ${item.textColor}`}>
                 {formatCurrency(item.value)}
               </h1>
@@ -208,11 +210,13 @@ export default function HomePage() {
       </div>
 
       <div className="grid grid-cols-1 items-start gap-7 md:grid-cols-12">
-        <div className="space-y-7 rounded-lg bg-white p-4 shadow-md md:col-span-4">
+        <div className="space-y-7 rounded-lg bg-white p-4 shadow-md transition-colors duration-200 md:col-span-4 dark:bg-gray-800">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
             <div className="flex items-center gap-2">
-              <FaBarsProgress className="text-blue-800" />
-              <h1 className="text-lg font-medium">Summary By Platform</h1>
+              <FaBarsProgress className="text-primary-500 transition-colors duration-200 dark:text-gray-100" />
+              <h1 className="text-lg font-medium transition-colors duration-200 dark:text-gray-100">
+                Summary By Platform
+              </h1>
             </div>
           </div>
 
@@ -258,17 +262,19 @@ export default function HomePage() {
           )}
         </div>
 
-        <div className="space-y-7 rounded-lg bg-white p-4 shadow-md md:col-span-8">
+        <div className="space-y-7 rounded-lg bg-white p-4 shadow-md transition-colors duration-200 md:col-span-8 dark:bg-gray-800">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
             <div className="flex items-center gap-2">
-              <FaTable className="text-blue-800" />
-              <h1 className="text-lg font-medium">Data Request</h1>
+              <FaTable className="text-primary-500 transition-colors duration-200 dark:text-gray-100" />
+              <h1 className="text-lg font-medium transition-colors duration-200 dark:text-gray-100">
+                Data Request
+              </h1>
             </div>
 
             <Link href="/request">
               <Button
                 size="sm"
-                className="cursor-pointer border border-blue-800 bg-transparent text-blue-800 hover:bg-blue-50"
+                className="text-primary-500 cursor-pointer border border-primary-500 bg-transparent hover:bg-primary-50 dark:border-gray-400 dark:bg-transparent dark:text-gray-100 dark:hover:bg-gray-600"
               >
                 Lihat Lainnya
               </Button>

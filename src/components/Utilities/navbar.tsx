@@ -22,17 +22,32 @@ import {
   HiOutlineCog,
   HiOutlineLogout,
 } from "react-icons/hi";
+import { HiSun, HiMoon } from "react-icons/hi";
 import { useSession, signOut } from "next-auth/react";
 
 export function NavbarComponent() {
   const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
+  const [darkMode, setDarkMode] = useState(false);
   const { data: session, status } = useSession();
   const isDistributor = session?.user?.role === "ROLE_DISTRIBUTOR";
 
   useEffect(() => {
     setMounted(true);
+    setDarkMode(document.documentElement.classList.contains("light"));
   }, []);
+
+  const toggleDarkMode = () => {
+    if (document.documentElement.classList.contains("dark")) {
+      document.documentElement.classList.remove("dark");
+      localStorage.setItem("theme", "light");
+      setDarkMode(false);
+    } else {
+      document.documentElement.classList.add("dark");
+      localStorage.setItem("theme", "dark");
+      setDarkMode(true);
+    }
+  };
 
   const isActive = (path: string) => {
     if (!mounted) return false;
@@ -54,25 +69,46 @@ export function NavbarComponent() {
         </span>
       </NavbarBrand>
       <div className="flex md:order-2">
+        {/* Dark Mode Toggle */}
+        <button
+          onClick={toggleDarkMode}
+          className="my-auto mr-5 h-fit w-fit cursor-pointer rounded-full transition-colors duration-200"
+          aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+        >
+          {darkMode ? (
+            <HiSun className="h-6 w-6 text-yellow-300" />
+          ) : (
+            <HiMoon className="h-6 w-6 text-white" />
+          )}
+        </button>
+
         <Dropdown
           arrowIcon={false}
           inline
           label={
             <Avatar
               alt="User settings"
-              img={session?.user?.image || "https://flowbite.com/docs/images/people/profile-picture-5.jpg"}
+              img={
+                session?.user?.image ||
+                "https://flowbite.com/docs/images/people/profile-picture-5.jpg"
+              }
               rounded
             />
           }
         >
           <DropdownHeader>
-            <span className="block text-sm font-semibold uppercase">{session?.user?.name || "Loading..."}</span>
+            <span className="block text-sm font-semibold uppercase">
+              {session?.user?.name || "Loading..."}
+            </span>
             <span className="block truncate text-sm font-medium">
               {session?.user?.email || "User"}
             </span>
           </DropdownHeader>
           <DropdownDivider />
-          <DropdownItem onClick={handleLogout} className="flex items-center gap-2">
+          <DropdownItem
+            onClick={handleLogout}
+            className="flex items-center gap-2"
+          >
             <HiOutlineLogout className="h-4 w-4" />
             Logout
           </DropdownItem>
@@ -94,7 +130,10 @@ export function NavbarComponent() {
             <span className="absolute -bottom-2.5 h-1 w-full rounded-full bg-white" />
           )}
         </Link>
-        <Link href="/tracking" className="relative flex items-center gap-2 py-3">
+        <Link
+          href="/tracking"
+          className="relative flex items-center gap-2 py-3"
+        >
           <HiOutlineChartBar className="h-5 w-5" />
           Tracking
           {mounted && isActive("/tracking") && (
@@ -102,23 +141,44 @@ export function NavbarComponent() {
           )}
         </Link>
         {isDistributor && (
-          <div className="relative group">
-            <div className={`flex items-center gap-2 py-3 cursor-pointer ${isActive("/master") ? "relative" : ""}`}>
+          <div className="group relative">
+            <div
+              className={`flex cursor-pointer items-center gap-2 py-3 ${
+                isActive("/master") ? "relative" : ""
+              }`}
+            >
               <HiOutlineCog className="h-5 w-5" />
               Master
               {mounted && isActive("/master") && (
                 <span className="absolute -bottom-2.5 h-1 w-full rounded-full bg-white" />
               )}
-              <svg className="h-4 w-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              <svg
+                className="ml-1 h-4 w-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M19 9l-7 7-7-7"
+                />
               </svg>
             </div>
-            <div className="absolute left-0 mt-1 w-48 bg-white rounded-md shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50">
+            <div className="invisible absolute left-0 z-50 mt-1 w-48 rounded-md bg-white opacity-0 shadow-lg transition-all duration-300 group-hover:visible group-hover:opacity-100 dark:bg-gray-700">
               <div className="py-1">
-                <Link href="/master/campaign" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                <Link
+                  href="/master/campaign"
+                  className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-white dark:hover:bg-gray-800"
+                >
                   Campaign
                 </Link>
-                <Link href="/master/platform" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                <Link
+                  href="/master/platform"
+                  className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-white dark:hover:bg-gray-800"
+                >
                   Platform
                 </Link>
               </div>

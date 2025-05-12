@@ -13,7 +13,7 @@ interface DataTableProps {
   isPending?: boolean;
   isError?: boolean;
   refetch?: () => void;
-  showNumbering?: boolean; 
+  showNumbering?: boolean;
   currentPage?: number;
   pageSize?: number;
 }
@@ -32,7 +32,7 @@ const DataTableComponent: React.FC<DataTableProps> = ({
     <div>
       {/* Loading State */}
       {isPending && (
-        <div className="text-center py-6">
+        <div className="py-6 text-center">
           <Spinner aria-label="Loading data" />
         </div>
       )}
@@ -56,11 +56,11 @@ const DataTableComponent: React.FC<DataTableProps> = ({
       {!isPending && !isError && (
         <div className="overflow-x-auto">
           <table className="hidden w-full md:table">
-            <thead className="bg-gray-50 text-xs text-gray-800 uppercase">
+            <thead className="bg-gray-50 text-xs text-gray-800 uppercase dark:bg-gray-700 dark:text-gray-300">
               <tr>
                 {/* Add the No column if showNumbering is true */}
                 {showNumbering && (
-                  <th className="px-5 py-3 text-start w-16">No</th>
+                  <th className="w-16 px-5 py-3 text-start">No</th>
                 )}
                 {columns.map((column, index) => (
                   <th key={index} className="px-5 py-3 text-start">
@@ -69,10 +69,10 @@ const DataTableComponent: React.FC<DataTableProps> = ({
                 ))}
               </tr>
             </thead>
-            <tbody className="text-sm font-normal text-gray-500">
+            <tbody className="text-sm font-normal text-gray-500 dark:text-gray-200">
               {data && data.length > 0 ? (
                 data.map((item, rowIndex) => (
-                  <tr key={rowIndex} className="border-b border-gray-100">
+                  <tr key={rowIndex} className="border-b border-gray-100 dark:border-gray-600">
                     {/* Add the row number if showNumbering is true */}
                     {showNumbering && (
                       <td className="px-5 py-4 text-start">
@@ -80,8 +80,13 @@ const DataTableComponent: React.FC<DataTableProps> = ({
                       </td>
                     )}
                     {columns.map((column, colIndex) => (
-                      <td key={colIndex} className="px-5 py-4 text-start capitalize">
-                        {column.cell ? column.cell(item) : item[column.accessor]}
+                      <td
+                        key={colIndex}
+                        className="px-5 py-4 text-start capitalize"
+                      >
+                        {column.cell
+                          ? column.cell(item)
+                          : item[column.accessor]}
                       </td>
                     ))}
                   </tr>
@@ -89,7 +94,9 @@ const DataTableComponent: React.FC<DataTableProps> = ({
               ) : (
                 <tr>
                   <td
-                    colSpan={showNumbering ? columns.length + 1 : columns.length}
+                    colSpan={
+                      showNumbering ? columns.length + 1 : columns.length
+                    }
                     className="px-5 py-8 text-center text-gray-500"
                   >
                     No data available
@@ -100,15 +107,18 @@ const DataTableComponent: React.FC<DataTableProps> = ({
           </table>
 
           {/* Mobile Cards View */}
-          <div className="md:hidden space-y-4">
+          <div className="space-y-4 md:hidden">
             {data && data.length > 0 ? (
               data.map((item, index) => (
-                <div key={index} className="border rounded-lg border-gray-200 p-4">
+                <div
+                  key={index}
+                  className="rounded-lg border border-gray-200 p-4"
+                >
                   <div className="grid grid-cols-2 gap-2 text-sm">
                     {/* Add the row number if showNumbering is true */}
                     {showNumbering && (
                       <>
-                        <div className="font-medium text-gray-800">No</div>
+                        <div className="font-medium text-gray-800 dark:text-gray-400">No</div>
                         <div className="text-gray-500">
                           {(currentPage - 1) * pageSize + index + 1}
                         </div>
@@ -116,11 +126,13 @@ const DataTableComponent: React.FC<DataTableProps> = ({
                     )}
                     {columns.map((column, colIndex) => (
                       <React.Fragment key={colIndex}>
-                        <div className="font-medium text-gray-800">
+                        <div className="font-medium text-gray-800 dark:text-gray-400">
                           {column.header}
                         </div>
-                        <div className="text-gray-500 capitalize">
-                          {column.cell ? column.cell(item) : item[column.accessor]}
+                        <div className="text-gray-500 capitalize dark:text-gray-200">
+                          {column.cell
+                            ? column.cell(item)
+                            : item[column.accessor]}
                         </div>
                       </React.Fragment>
                     ))}
@@ -128,7 +140,7 @@ const DataTableComponent: React.FC<DataTableProps> = ({
                 </div>
               ))
             ) : (
-              <div className="text-center py-8 text-gray-500">
+              <div className="py-8 text-center text-gray-500">
                 No data available
               </div>
             )}

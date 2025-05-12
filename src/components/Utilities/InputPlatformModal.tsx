@@ -44,18 +44,18 @@ const InputPlatformModal: React.FC<InputPlatformModalProps> = ({
 
   return (
     <Modal show={isOpen} size="md" onClose={onClose} dismissible>
-      <div className="rounded-t-lg border-b border-gray-100 bg-gradient-to-r from-blue-50 to-indigo-50 p-6">
-        <h3 className="text-2xl font-semibold text-gray-800">
+      <div className="from-primary-50 rounded-t-lg border-b border-gray-100 bg-gradient-to-r to-indigo-50 p-6 dark:border-gray-700 dark:from-gray-800 dark:to-gray-700">
+        <h3 className="text-2xl font-semibold text-gray-800 dark:text-white">
           {isEdit ? "Edit Platform" : "Tambah Platform"}
         </h3>
-        <p className="mt-1 text-sm text-gray-500">
+        <p className="mt-1 text-sm text-gray-500 dark:text-gray-300">
           {isEdit
             ? "Ubah nama platform yang sudah ada"
             : "Buat pilihan platform baru"}
         </p>
       </div>
 
-      <ModalBody>
+      <ModalBody className="bg-white dark:bg-gray-800">
         <Formik
           initialValues={initialValues}
           validationSchema={PlatformSchema}
@@ -69,7 +69,7 @@ const InputPlatformModal: React.FC<InputPlatformModalProps> = ({
               <div>
                 <Label
                   htmlFor="name"
-                  className="mb-1 block font-medium text-gray-700"
+                  className="mb-1 block font-medium text-gray-700 dark:text-gray-200"
                 >
                   Nama Platform
                 </Label>
@@ -96,7 +96,7 @@ const InputPlatformModal: React.FC<InputPlatformModalProps> = ({
               <div>
                 <Label
                   htmlFor="icon_url"
-                  className="mb-1 block font-medium text-gray-700"
+                  className="mb-1 block font-medium text-gray-700 dark:text-gray-200"
                 >
                   Icon URL
                 </Label>
@@ -108,7 +108,9 @@ const InputPlatformModal: React.FC<InputPlatformModalProps> = ({
                       className="w-full transition-all duration-200 focus:ring-2 focus:ring-blue-300"
                       {...field}
                       color={
-                        errors.icon_url && touched.icon_url ? "failure" : undefined
+                        errors.icon_url && touched.icon_url
+                          ? "failure"
+                          : undefined
                       }
                     />
                   )}
@@ -122,7 +124,7 @@ const InputPlatformModal: React.FC<InputPlatformModalProps> = ({
               <div>
                 <Label
                   htmlFor="color_code"
-                  className="mb-1 block font-medium text-gray-700"
+                  className="mb-1 block font-medium text-gray-700 dark:text-gray-200"
                 >
                   Kode Warna
                 </Label>
@@ -134,7 +136,9 @@ const InputPlatformModal: React.FC<InputPlatformModalProps> = ({
                       className="w-full transition-all duration-200 focus:ring-2 focus:ring-blue-300"
                       {...field}
                       color={
-                        errors.color_code && touched.color_code ? "failure" : undefined
+                        errors.color_code && touched.color_code
+                          ? "failure"
+                          : undefined
                       }
                     />
                   )}
@@ -150,19 +154,19 @@ const InputPlatformModal: React.FC<InputPlatformModalProps> = ({
         </Formik>
       </ModalBody>
 
-      <ModalFooter className="rounded-b-lg border-t border-gray-100 bg-gradient-to-r from-blue-50 to-indigo-50">
+      <ModalFooter className="from-primary-50 rounded-b-lg border-t border-gray-100 bg-gradient-to-r to-indigo-50 dark:border-gray-700 dark:from-gray-800 dark:to-gray-700">
         <div className="flex w-full justify-end gap-3">
           <Button
             color="light"
             onClick={onClose}
-            className="cursor-pointer px-4 font-medium"
+            className="cursor-pointer px-4 font-medium dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
           >
             Batal
           </Button>
           <Button
             type="submit"
             form="platform-form"
-            className="cursor-pointer px-4 font-medium transition-all duration-200 hover:shadow-md"
+            className="dark:bg-primary-600 dark:hover:bg-primary-700 cursor-pointer px-4 font-medium transition-all duration-200 hover:shadow-md"
             disabled={isEdit ? false : false}
           >
             {isEdit ? "Update Platform" : "Tambah Platform"}

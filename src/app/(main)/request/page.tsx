@@ -25,7 +25,7 @@ export default function RequestPage() {
   const onPageChange = (page: number) => setCurrentPage(page);
   const onPageSizeChange = (size: number) => {
     setPageSize(size);
-    setCurrentPage(1); 
+    setCurrentPage(1);
   };
 
   const { data, isPending, isError, refetch } = useQuery({
@@ -148,7 +148,7 @@ export default function RequestPage() {
         >
           <button
             disabled={item.status !== "PENDING"}
-            className="cursor-pointer p-1 text-blue-600 disabled:cursor-default disabled:opacity-50"
+            className="cursor-pointer p-1 text-primary-500 disabled:cursor-default disabled:opacity-50"
             onClick={() => setShowActions(!showActions)}
           >
             <FaEllipsisVertical />
@@ -161,11 +161,13 @@ export default function RequestPage() {
   const columns = isAdmin ? [...baseColumns, actionColumn] : baseColumns;
 
   return (
-    <div className="space-y-7 rounded-lg bg-white p-4 shadow-md">
+    <div className="space-y-7 rounded-lg bg-white p-4 shadow-md transition-colors duration-200 dark:bg-gray-800">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div className="flex items-center gap-2">
-          <FaTable className="text-blue-800" />
-          <h1 className="text-lg font-medium">Data Request</h1>
+          <FaTable className="text-primary-500 transition-colors duration-200 dark:text-gray-100" />
+          <h1 className="text-lg font-medium transition-colors duration-200 dark:text-gray-100">
+            Data Request
+          </h1>
         </div>
       </div>
 

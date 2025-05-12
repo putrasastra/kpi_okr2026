@@ -68,13 +68,13 @@ export default function LayoutWrapper({
 
   return (
     <>
-      <div className="bg-blue-800 px-8 shadow">
+      <div className="bg-primary-500 px-8 shadow transition-colors duration-200 dark:bg-gray-800">
         <NavbarComponent />
       </div>
       <div className="max-w-9xl mx-auto space-y-7 p-8">
         <div className="flex flex-col items-start justify-between gap-5 md:flex-row md:items-center md:gap-0">
           <div className="space-y-2">
-            <h1 className="font-poppins text-xl font-semibold text-gray-900">
+            <h1 className="font-poppins text-xl font-semibold text-gray-900 dark:text-white">
               {currentRoute.title}
             </h1>
             <Breadcrumb aria-label="Breadcrumb navigation">
@@ -104,7 +104,7 @@ export default function LayoutWrapper({
             pathname,
           ) && (
             <Link href="/request/input">
-              <Button className="w-full cursor-pointer bg-blue-800 font-normal shadow hover:bg-blue-900 md:w-fit">
+              <Button className="w-full cursor-pointer bg-primary-500 font-normal shadow transition-colors duration-200 hover:bg-primary-600 md:w-fit dark:bg-gray-700 dark:hover:bg-gray-600">
                 <HiPlusCircle className="mr-2 h-5 w-5" />
                 Buat Request
               </Button>

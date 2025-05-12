@@ -42,18 +42,19 @@ const InputCampaignModal: React.FC<InputCampaignModalProps> = ({
 
   return (
     <Modal show={isOpen} size="md" onClose={onClose} dismissible>
-      <div className="rounded-t-lg border-b border-gray-100 bg-gradient-to-r from-blue-50 to-indigo-50 p-6">
-        <h3 className="text-2xl font-semibold text-gray-800">
+      {/* Header with dark mode support */}
+      <div className="rounded-t-lg border-b border-gray-100 dark:border-gray-700 bg-gradient-to-r from-primary-50 to-indigo-50 dark:from-gray-800 dark:to-gray-700 p-6">
+        <h3 className="text-2xl font-semibold text-gray-800 dark:text-white">
           {isEdit ? "Edit Campaign" : "Tambah Campaign"}
         </h3>
-        <p className="mt-1 text-sm text-gray-500">
+        <p className="mt-1 text-sm text-gray-500 dark:text-gray-300">
           {isEdit
             ? "Ubah nama campaign yang sudah ada"
             : "Buat pilihan campaign baru"}
         </p>
       </div>
 
-      <ModalBody>
+      <ModalBody className="bg-white dark:bg-gray-800">
         <Formik
           initialValues={initialValues}
           validationSchema={CampaignSchema}
@@ -67,7 +68,7 @@ const InputCampaignModal: React.FC<InputCampaignModalProps> = ({
               <div>
                 <Label
                   htmlFor="name"
-                  className="mb-1 block font-medium text-gray-700"
+                  className="mb-1 block font-medium text-gray-700 dark:text-gray-200"
                 >
                   Nama Campaign
                 </Label>
@@ -76,7 +77,7 @@ const InputCampaignModal: React.FC<InputCampaignModalProps> = ({
                     <TextInput
                       id="name"
                       placeholder="Masukkan nama campaign"
-                      className="w-full transition-all duration-200 focus:ring-2 focus:ring-blue-300"
+                      className="w-full transition-all duration-200 focus:ring-2 focus:ring-primary-300 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                       ref={nameInputRef}
                       {...field}
                       color={
@@ -88,11 +89,11 @@ const InputCampaignModal: React.FC<InputCampaignModalProps> = ({
                 <ErrorMessage
                   name="name"
                   component="div"
-                  className="mt-1.5 text-sm text-red-500"
+                  className="mt-1.5 text-sm text-red-500 dark:text-red-400"
                 />
               </div>
 
-              <div className="mt-2 flex items-center gap-2 text-sm text-blue-700">
+              <div className="mt-2 flex items-center gap-2 text-sm text-primary-700 dark:text-primary-300">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="16"
@@ -109,19 +110,19 @@ const InputCampaignModal: React.FC<InputCampaignModalProps> = ({
         </Formik>
       </ModalBody>
 
-      <ModalFooter className="rounded-b-lg border-t border-gray-100 bg-gradient-to-r from-blue-50 to-indigo-50">
+      <ModalFooter className="rounded-b-lg border-t border-gray-100 dark:border-gray-700 bg-gradient-to-r from-primary-50 to-indigo-50 dark:from-gray-800 dark:to-gray-700">
         <div className="flex w-full justify-end gap-3">
           <Button
             color="light"
             onClick={onClose}
-            className="cursor-pointer px-4 font-medium"
+            className="cursor-pointer px-4 font-medium dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
           >
             Batal
           </Button>
           <Button
             type="submit"
             form="campaign-form"
-            className="cursor-pointer px-4 font-medium transition-all duration-200 hover:shadow-md"
+            className="cursor-pointer px-4 font-medium transition-all duration-200 hover:shadow-md bg-primary-500 hover:bg-primary-600 text-white dark:bg-primary-600 dark:hover:bg-primary-700"
             disabled={isEdit ? false : false}
           >
             {isEdit ? "Update Campaign" : "Tambah Campaign"}
