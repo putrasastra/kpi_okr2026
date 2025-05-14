@@ -1,23 +1,17 @@
 "use client";
 
 import { Field, Form, Formik, ErrorMessage } from "formik";
-import {
-  Button,
-  Checkbox,
-  Label,
-  Select,
-  Textarea,
-  TextInput,
-} from "flowbite-react";
+import { Button, Checkbox, Label, Textarea, TextInput } from "flowbite-react";
 import { useRouter } from "next/navigation";
 import { FaNewspaper, FaRegCircleCheck, FaXmark } from "react-icons/fa6";
-import DatePicker from "@/components/Utilities/datePicker";
+import DatePicker from "@/components/utilities/date-picker/date-picker";
 import { getAllCampaigns } from "@/services/campaign-services";
 import { useQuery } from "@tanstack/react-query";
 import { getAllPlatforms } from "@/services/platform-service";
 import { createRequest } from "@/services/request-services";
 import { BudgetRequestSchema } from "./schema";
 import { BudgetFormValues } from "./types";
+import ReactSelect from "@/components/utilities/react-select/react-select";
 
 export default function InputPage() {
   const router = useRouter();
@@ -58,8 +52,6 @@ export default function InputPage() {
 
   const onSubmit = async (values: BudgetFormValues, { setSubmitting }: any) => {
     try {
-      console.log("Form values:", values);
-
       await createRequest(values);
       router.push("/request");
     } catch (error) {
@@ -119,27 +111,17 @@ export default function InputPage() {
               >
                 Tujuan Campaign <span className="text-red-500">*</span>
               </label>
-              <Field
-                as={Select}
+              <ReactSelect
                 id="campaign_id"
-                onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
-                  setFieldValue("campaign_id", Number(e.target.value));
-                }}
-                className={
-                  errors.campaign_id && touched.campaign_id
-                    ? "border-red-500"
-                    : ""
+                name="campaign_id"
+                placeholder="Pilih campaign"
+                options={
+                  dataCampaigns?.data?.map((campaign: any) => ({
+                    value: campaign.id,
+                    label: campaign.name,
+                  })) || []
                 }
-              >
-                <option hidden value="">
-                  Pilih campaign
-                </option>
-                {dataCampaigns?.data?.map((campaign: any) => (
-                  <option key={campaign.id} value={campaign.id}>
-                    {campaign.name}
-                  </option>
-                ))}
-              </Field>
+              />
               <ErrorMessage name="campaign_id">
                 {(msg) => (
                   <div className="mt-1 text-xs text-red-500">{msg}</div>
@@ -154,27 +136,17 @@ export default function InputPage() {
               >
                 Platform <span className="text-red-500">*</span>
               </label>
-              <Field
-                as={Select}
-                id="platform"
-                onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
-                  setFieldValue("platform_id", Number(e.target.value));
-                }}
-                className={
-                  errors.platform_id && touched.platform_id
-                    ? "border-red-500"
-                    : ""
+              <ReactSelect
+                id="platform_id"
+                name="platform_id"
+                placeholder="Pilih platform"
+                options={
+                  dataPlatforms?.data?.map((platform: any) => ({
+                    value: platform.id,
+                    label: platform.name,
+                  })) || []
                 }
-              >
-                <option hidden value="">
-                  Pilih platform
-                </option>
-                {dataPlatforms?.data?.map((platform: any) => (
-                  <option key={platform.id} value={platform.id}>
-                    {platform.name}
-                  </option>
-                ))}
-              </Field>
+              />
               <ErrorMessage name="platform_id">
                 {(msg) => (
                   <div className="mt-1 text-xs text-red-500">{msg}</div>
@@ -313,7 +285,7 @@ export default function InputPage() {
               </Button>
               <Button
                 type="submit"
-                className="bg-primary-500 hover:bg-primary-600 dark:bg-gray-500 w-full cursor-pointer font-normal shadow md:w-fit hover:dark:bg-gray-600"
+                className="bg-primary-500 hover:bg-primary-600 w-full cursor-pointer font-normal shadow md:w-fit dark:bg-gray-500 hover:dark:bg-gray-600"
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (

@@ -16,13 +16,14 @@ import {
   FaTable,
   FaBarsProgress,
 } from "react-icons/fa6";
-import ProgressBarCustom from "@/components/Utilities/ProgressBar";
+import ProgressBarCustom from "@/components/utilities/ProgressBar";
 import { useEffect, useState } from "react";
-import { PaginationComponent } from "@/components/Utilities/pagination";
+import { PaginationComponent } from "@/components/utilities/pagination";
 import { formatCurrency } from "@/lib/currency-format";
 import { useQuery } from "@tanstack/react-query";
 import { getDataDashboard } from "@/services/dashboard-services";
-import DataTableComponent, { Column } from "@/components/Utilities/dataTable";
+import DataTableComponent from "@/components/utilities/table-data/table-data";
+import { Column } from "@/components/utilities/table-data/types";
 import { formatDatePeriode } from "@/lib/date-format";
 import { getDataRequest } from "@/services/request-services";
 import Link from "next/link";
@@ -62,7 +63,7 @@ export default function HomePage() {
     {
       id: "total_budget",
       title: "Total Budget Periode Ini",
-      icon: <FaWallet className="h-8 w-8 text-primary-500" />,
+      icon: <FaWallet className="text-primary-500 h-8 w-8" />,
       textColor: "text-primary-500",
     },
     {
@@ -271,10 +272,10 @@ export default function HomePage() {
               </h1>
             </div>
 
-            <Link href="/request">
+            <Link href="/request" className="w-full md:w-fit">
               <Button
                 size="sm"
-                className="text-primary-500 cursor-pointer border border-primary-500 bg-transparent hover:bg-primary-50 dark:border-gray-400 dark:bg-transparent dark:text-gray-100 dark:hover:bg-gray-600"
+                className="text-primary-500 border-primary-500 hover:bg-primary-50 w-full cursor-pointer border bg-transparent md:w-fit dark:border-gray-400 dark:bg-transparent dark:text-gray-100 dark:hover:bg-gray-600"
               >
                 Lihat Lainnya
               </Button>
@@ -286,6 +287,7 @@ export default function HomePage() {
             isPending={isRequestPending}
             isError={isRequestError}
             refetch={refetchRequest}
+            showNumbering={true}
           />
         </div>
       </div>

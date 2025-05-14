@@ -1,7 +1,8 @@
 "use client";
 
-import { NavbarComponent } from "@/components/Utilities/navbar";
+import { NavbarComponent } from "@/components/utilities/navbar";
 import { Breadcrumb, BreadcrumbItem, Button } from "flowbite-react";
+import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -10,11 +11,9 @@ import {
   HiChartBar,
   HiDocumentText,
   HiCurrencyDollar,
-  HiOutlinePlusCircle,
   HiPlusCircle,
 } from "react-icons/hi";
 
-// Definisi tipe yang lebih baik
 type RouteInfo = {
   title: string;
   icon: React.ComponentType;
@@ -31,6 +30,7 @@ export default function LayoutWrapper({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const { data: session } = useSession();
 
   const routeInfo: RouteMap = {
     "/home": {
@@ -64,6 +64,8 @@ export default function LayoutWrapper({
     ? routeInfo[pathname] || routeInfo["/home"]
     : routeInfo["/home"];
 
+  const isAdvertiser = session?.user?.role === "ROLE_ADVERTISER";
+
   const breadcrumbItems = currentRoute.breadcrumb;
 
   return (
@@ -71,7 +73,7 @@ export default function LayoutWrapper({
       <div className="bg-primary-500 px-8 shadow transition-colors duration-200 dark:bg-gray-800">
         <NavbarComponent />
       </div>
-      <div className="max-w-9xl mx-auto space-y-7 p-8">
+      <div className="max-w-9xl mx-auto space-y-7 p-4 md:p-8">
         <div className="flex flex-col items-start justify-between gap-5 md:flex-row md:items-center md:gap-0">
           <div className="space-y-2">
             <h1 className="font-poppins text-xl font-semibold text-gray-900 dark:text-white">
@@ -100,16 +102,19 @@ export default function LayoutWrapper({
               })}
             </Breadcrumb>
           </div>
-          {!["/request/input", "/master/campaign", "/master/platform"].includes(
-            pathname,
-          ) && (
-            <Link href="/request/input">
-              <Button className="w-full cursor-pointer bg-primary-500 font-normal shadow transition-colors duration-200 hover:bg-primary-600 md:w-fit dark:bg-gray-700 dark:hover:bg-gray-600">
-                <HiPlusCircle className="mr-2 h-5 w-5" />
-                Buat Request
-              </Button>
-            </Link>
-          )}
+          {isAdvertiser &&
+            ![
+              "/request/input",
+              "/master/campaign",
+              "/master/platform",
+            ].includes(pathname) && (
+              <Link href="/request/input">
+                <Button className="bg-primary-500 hover:bg-primary-600 w-full cursor-pointer font-normal shadow transition-colors duration-200 md:w-fit dark:bg-gray-700 dark:hover:bg-gray-600">
+                  <HiPlusCircle className="mr-2 h-5 w-5" />
+                  Buat Request
+                </Button>
+              </Link>
+            )}
         </div>
         {children}
       </div>

@@ -1,22 +1,8 @@
 import React from "react";
 import { Spinner } from "flowbite-react";
+import { DataTableProps } from "./types";
 
-export interface Column {
-  header: string;
-  accessor: string;
-  cell?: (item: any) => React.ReactNode;
-}
 
-interface DataTableProps {
-  data: any[] | undefined;
-  columns: Column[];
-  isPending?: boolean;
-  isError?: boolean;
-  refetch?: () => void;
-  showNumbering?: boolean;
-  currentPage?: number;
-  pageSize?: number;
-}
 
 const DataTableComponent: React.FC<DataTableProps> = ({
   data = [],

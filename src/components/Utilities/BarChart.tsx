@@ -71,8 +71,7 @@ export default function BarChart({ chartData }: BarChartProps) {
       },
       y: {
         grid: {
-          display: true,
-          color: isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
+          display: false,
         },
         ticks: {
           color: isDarkMode ? 'rgba(255, 255, 255, 0.7)' : 'rgba(0, 0, 0, 0.7)',

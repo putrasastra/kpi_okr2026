@@ -166,7 +166,7 @@ const InputPlatformModal: React.FC<InputPlatformModalProps> = ({
           <Button
             type="submit"
             form="platform-form"
-            className="dark:bg-primary-600 dark:hover:bg-primary-700 cursor-pointer px-4 font-medium transition-all duration-200 hover:shadow-md"
+            className="bg-primary-500 hover:bg-primary-600 dark:bg-primary-600 dark:hover:bg-primary-700 cursor-pointer px-4 font-medium transition-all duration-200 hover:shadow-md"
             disabled={isEdit ? false : false}
           >
             {isEdit ? "Update Platform" : "Tambah Platform"}

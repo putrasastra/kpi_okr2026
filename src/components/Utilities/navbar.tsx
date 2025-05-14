@@ -18,39 +18,22 @@ import {
   HiOutlineHome,
   HiOutlinePaperAirplane,
   HiOutlineChartBar,
-  HiOutlineDocumentText,
   HiOutlineCog,
   HiOutlineLogout,
+  HiOutlineBriefcase,
 } from "react-icons/hi";
 import { HiSun, HiMoon } from "react-icons/hi";
 import { useSession, signOut } from "next-auth/react";
+import { useTheme } from "next-themes";
 
 export function NavbarComponent() {
   const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
-  const { data: session, status } = useSession();
-  const isDistributor = session?.user?.role === "ROLE_DISTRIBUTOR";
-
-  useEffect(() => {
-    setMounted(true);
-    setDarkMode(document.documentElement.classList.contains("light"));
-  }, []);
-
-  const toggleDarkMode = () => {
-    if (document.documentElement.classList.contains("dark")) {
-      document.documentElement.classList.remove("dark");
-      localStorage.setItem("theme", "light");
-      setDarkMode(false);
-    } else {
-      document.documentElement.classList.add("dark");
-      localStorage.setItem("theme", "dark");
-      setDarkMode(true);
-    }
-  };
+  const { theme, setTheme } = useTheme();
+  const { data: session } = useSession();
+  const isAdvertiser = session?.user?.role === "ROLE_ADVERTISER";
 
   const isActive = (path: string) => {
-    if (!mounted) return false;
     return pathname === path || pathname.startsWith(path + "/");
   };
 
@@ -58,10 +41,18 @@ export function NavbarComponent() {
     await signOut({ callbackUrl: "/login" });
   };
 
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) {
+    return null;
+  }
+
   return (
     <Navbar
       fluid
-      className="max-w-9xl font-poppins sticky top-0 z-50 mx-auto bg-transparent text-white"
+      className="max-w-9xl font-poppins sticky top-0 z-50 mx-auto bg-transparent text-white dark:bg-transparent"
     >
       <NavbarBrand href="/home">
         <span className="self-center text-xl font-semibold whitespace-nowrap text-white">
@@ -71,14 +62,16 @@ export function NavbarComponent() {
       <div className="flex md:order-2">
         {/* Dark Mode Toggle */}
         <button
-          onClick={toggleDarkMode}
+          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
           className="my-auto mr-5 h-fit w-fit cursor-pointer rounded-full transition-colors duration-200"
-          aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+          aria-label={
+            theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+          }
         >
-          {darkMode ? (
-            <HiSun className="h-6 w-6 text-yellow-300" />
+          {theme === "dark" ? (
+            <HiSun className="h-7 w-7 text-yellow-300" />
           ) : (
-            <HiMoon className="h-6 w-6 text-white" />
+            <HiMoon className="h-7 w-7 text-white" />
           )}
         </button>
 
@@ -97,17 +90,38 @@ export function NavbarComponent() {
           }
         >
           <DropdownHeader>
-            <span className="block text-sm font-semibold uppercase">
-              {session?.user?.name || "Loading..."}
-            </span>
-            <span className="block truncate text-sm font-medium">
-              {session?.user?.email || "User"}
-            </span>
+            <div className="flex items-center space-x-3">
+              <Avatar
+                alt={session?.user?.name || "User"}
+                img={
+                  session?.user?.image ||
+                  "https://flowbite.com/docs/images/people/profile-picture-5.jpg"
+                }
+                size="sm"
+                rounded
+              />
+              <div className="space-y-0.5 text-left">
+                <p className="text-sm font-medium text-gray-900 dark:text-white">
+                  {session?.user?.name || "Loading..."}
+                </p>
+                <p className="max-w-[150px] truncate text-xs font-normal text-gray-500 dark:text-gray-400">
+                  {session?.user?.email || "User"}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-2 flex justify-center">
+              <span className="text-primary-800 dark:bg-primary-500 mt-1 inline-flex items-center rounded-full bg-blue-100 px-2.5 py-1 text-xs font-medium dark:text-white">
+                {session?.user?.role}
+              </span>
+            </div>
           </DropdownHeader>
+
           <DropdownDivider />
+
           <DropdownItem
             onClick={handleLogout}
-            className="flex items-center gap-2"
+            className="flex items-center gap-2 text-red-600 hover:bg-red-50 dark:text-white dark:hover:bg-gray-700"
           >
             <HiOutlineLogout className="h-4 w-4" />
             Logout
@@ -140,7 +154,21 @@ export function NavbarComponent() {
             <span className="absolute -bottom-2.5 h-1 w-full rounded-full bg-white" />
           )}
         </Link>
-        {isDistributor && (
+
+        {!isAdvertiser && (
+          <Link
+            href="/budget"
+            className="relative flex items-center gap-2 py-3"
+          >
+            <HiOutlineBriefcase className="h-5 w-5" />
+            Budget
+            {mounted && isActive("/tracking") && (
+              <span className="absolute -bottom-2.5 h-1 w-full rounded-full bg-white" />
+            )}
+          </Link>
+        )}
+
+        {!isAdvertiser && (
           <div className="group relative">
             <div
               className={`flex cursor-pointer items-center gap-2 py-3 ${
@@ -171,13 +199,21 @@ export function NavbarComponent() {
               <div className="py-1">
                 <Link
                   href="/master/campaign"
-                  className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-white dark:hover:bg-gray-800"
+                  className={`block px-4 py-2 text-sm transition-colors ${
+                    isActive("/master/campaign")
+                      ? "text-primary-700 bg-blue-100 dark:bg-gray-600 dark:text-white"
+                      : "text-gray-700 hover:bg-gray-100 dark:text-white dark:hover:bg-gray-800"
+                  }`}
                 >
                   Campaign
                 </Link>
                 <Link
                   href="/master/platform"
-                  className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-white dark:hover:bg-gray-800"
+                  className={`block px-4 py-2 text-sm transition-colors ${
+                    isActive("/master/platform")
+                      ? "text-primary-700 bg-blue-100 dark:bg-gray-600 dark:text-white"
+                      : "text-gray-700 hover:bg-gray-100 dark:text-white dark:hover:bg-gray-800"
+                  }`}
                 >
                   Platform
                 </Link>
