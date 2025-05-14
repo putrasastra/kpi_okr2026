@@ -33,6 +33,8 @@ export function NavbarComponent() {
   const { data: session } = useSession();
   const isAdvertiser = session?.user?.role === "ROLE_ADVERTISER";
 
+  const [masterMenuOpen, setMasterMenuOpen] = useState(false);
+
   const isActive = (path: string) => {
     return pathname === path || pathname.startsWith(path + "/");
   };
@@ -130,58 +132,95 @@ export function NavbarComponent() {
         <NavbarToggle className="text-white hover:bg-blue-900" />
       </div>
       <NavbarCollapse>
-        <Link href="/home" className="relative flex items-center gap-2 py-3">
+        <Link
+          href="/home"
+          className={`relative flex items-center gap-2 px-2 py-3 ${
+            isActive("/home")
+              ? "rounded-md bg-white/25 md:bg-transparent md:px-0 dark:bg-blue-700/25"
+              : ""
+          }`}
+        >
           <HiOutlineHome className="h-5 w-5" />
           Home
           {mounted && isActive("/home") && (
-            <span className="absolute -bottom-2.5 h-1 w-full rounded-full bg-white" />
+            <span className="absolute -bottom-2.5 hidden h-1 w-full rounded-full bg-white md:block" />
           )}
         </Link>
-        <Link href="/request" className="relative flex items-center gap-2 py-3">
+        <Link
+          href="/request"
+          className={`relative flex items-center gap-2 px-2 py-3 ${
+            isActive("/request")
+              ? "rounded-md bg-white/25 md:bg-transparent md:px-0 dark:bg-blue-700/25"
+              : ""
+          }`}
+        >
           <HiOutlinePaperAirplane className="h-5 w-5" />
           Request
           {mounted && isActive("/request") && (
-            <span className="absolute -bottom-2.5 h-1 w-full rounded-full bg-white" />
+            <span className="absolute -bottom-2.5 hidden h-1 w-full rounded-full bg-white md:block" />
           )}
         </Link>
         <Link
           href="/tracking"
-          className="relative flex items-center gap-2 py-3"
+          className={`relative flex items-center gap-2 px-2 py-3 ${
+            isActive("/tracking")
+              ? "rounded-md bg-white/25 md:bg-transparent md:px-0 dark:bg-blue-700/25"
+              : ""
+          }`}
         >
           <HiOutlineChartBar className="h-5 w-5" />
           Tracking
           {mounted && isActive("/tracking") && (
-            <span className="absolute -bottom-2.5 h-1 w-full rounded-full bg-white" />
+            <span className="absolute -bottom-2.5 hidden h-1 w-full rounded-full bg-white md:block" />
           )}
         </Link>
 
         {!isAdvertiser && (
           <Link
             href="/budget"
-            className="relative flex items-center gap-2 py-3"
+            className={`relative flex items-center gap-2 px-2 py-3 ${
+              isActive("/budget")
+                ? "rounded-md bg-white/25 md:bg-transparent md:px-0 dark:bg-blue-700/25"
+                : ""
+            }`}
           >
             <HiOutlineBriefcase className="h-5 w-5" />
             Budget
-            {mounted && isActive("/tracking") && (
-              <span className="absolute -bottom-2.5 h-1 w-full rounded-full bg-white" />
+            {mounted && isActive("/budget") && (
+              <span className="absolute -bottom-2.5 hidden h-1 w-full rounded-full bg-white md:block" />
             )}
           </Link>
         )}
 
         {!isAdvertiser && (
-          <div className="group relative">
+          <div
+            className="relative"
+            onMouseEnter={() =>
+              window.innerWidth > 768 && setMasterMenuOpen(true)
+            }
+            onMouseLeave={() =>
+              window.innerWidth > 768 && setMasterMenuOpen(false)
+            }
+          >
             <div
-              className={`flex cursor-pointer items-center gap-2 py-3 ${
-                isActive("/master") ? "relative" : ""
+              className={`flex cursor-pointer items-center gap-2 px-2 py-3 ${
+                isActive("/master")
+                  ? "rounded-md bg-white/25 md:bg-transparent md:px-0 dark:bg-blue-700/25"
+                  : ""
               }`}
+              onClick={() => {
+                setMasterMenuOpen(!masterMenuOpen);
+              }}
             >
               <HiOutlineCog className="h-5 w-5" />
               Master
               {mounted && isActive("/master") && (
-                <span className="absolute -bottom-2.5 h-1 w-full rounded-full bg-white" />
+                <span className="absolute -bottom-2.5 hidden h-1 w-full rounded-full bg-white md:block" />
               )}
               <svg
-                className="ml-1 h-4 w-4"
+                className={`ml-1 h-4 w-4 transition-transform duration-200 ${
+                  masterMenuOpen ? "rotate-180" : ""
+                }`}
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -195,7 +234,13 @@ export function NavbarComponent() {
                 />
               </svg>
             </div>
-            <div className="invisible absolute left-0 z-50 mt-1 w-48 rounded-md bg-white opacity-0 shadow-lg transition-all duration-300 group-hover:visible group-hover:opacity-100 dark:bg-gray-700">
+            <div
+              className={`${
+                masterMenuOpen
+                  ? "visible opacity-100"
+                  : "invisible opacity-0 md:group-hover:visible md:group-hover:opacity-100"
+              } mobile:relative mobile:w-full absolute left-0 z-50 mt-1 w-48 rounded-md bg-white shadow-lg transition-all duration-300 md:left-0 dark:bg-gray-700`}
+            >
               <div className="py-1">
                 <Link
                   href="/master/campaign"
@@ -204,6 +249,7 @@ export function NavbarComponent() {
                       ? "text-primary-700 bg-blue-100 dark:bg-gray-600 dark:text-white"
                       : "text-gray-700 hover:bg-gray-100 dark:text-white dark:hover:bg-gray-800"
                   }`}
+                  onClick={() => setMasterMenuOpen(false)}
                 >
                   Campaign
                 </Link>
@@ -214,6 +260,7 @@ export function NavbarComponent() {
                       ? "text-primary-700 bg-blue-100 dark:bg-gray-600 dark:text-white"
                       : "text-gray-700 hover:bg-gray-100 dark:text-white dark:hover:bg-gray-800"
                   }`}
+                  onClick={() => setMasterMenuOpen(false)}
                 >
                   Platform
                 </Link>

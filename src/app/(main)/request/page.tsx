@@ -14,7 +14,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, Popover } from "flowbite-react";
 import { useState } from "react";
 import { FaArrowsRotate, FaTable } from "react-icons/fa6";
-import ApprovalModal from "@/components/request/approval-modal/modal-approval";
+import ApprovalModal from "@/components/request/approval-modal/approval-modal";
 
 export default function RequestPage() {
   const { data: session } = useSession();
