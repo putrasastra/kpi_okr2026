@@ -23,7 +23,12 @@ export const uploadImage = async (file: File, options?: UploadOptions) => {
 
     return response.data;
   } catch (error: any) {
-    return error.response.data;
+    if (error.response?.data) {
+      throw new Error(
+        error.response.data.error?.message || "Terjadi kesalahan",
+      );
+    }
+    throw error;
   }
 };
 
@@ -35,7 +40,12 @@ export const deleteImage = async (file_name: string) => {
 
     return response.data;
   } catch (error: any) {
-    return error.response.data;
+    if (error.response?.data) {
+      throw new Error(
+        error.response.data.error?.message || "Terjadi kesalahan",
+      );
+    }
+    throw error;
   }
 };
 

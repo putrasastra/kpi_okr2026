@@ -11,10 +11,10 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { FaTable, FaPencilAlt, FaTrashAlt } from "react-icons/fa";
 import ConfirmationModal from "@/components/utilities/ConfirmModal";
-import InputPlatformModal from "@/components/utilities/master/platform/InputPlatformModal";
+import InputPlatformModal from "@/components/master/platform/InputPlatformModal";
 import { Button } from "flowbite-react";
 import { HiOutlinePlusCircle } from "react-icons/hi";
-import { PlatformFormValues } from "@/components/utilities/master/platform/types";
+import { PlatformFormValues } from "@/components/master/platform/types";
 import { Column } from "@/components/utilities/table-data/types";
 import { getImageUrl } from "@/services/file-services";
 import toast from "react-hot-toast";
@@ -65,8 +65,8 @@ const MasterPlatformPage = () => {
       setEditingPlatform(null);
     },
     onError: (error) => {
-      console.log('object');
-    }
+      console.log("object");
+    },
   });
 
   const handleEdit = (item: any) => {

@@ -11,10 +11,10 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { FaTable, FaPencilAlt, FaTrashAlt } from "react-icons/fa";
 import ConfirmationModal from "@/components/utilities/ConfirmModal";
-import InputCampaignModal from "@/components/utilities/master/campaign/InputCampaignModal";
+import InputCampaignModal from "@/components/master/campaign/InputCampaignModal";
 import { Button } from "flowbite-react";
 import { HiOutlinePlusCircle } from "react-icons/hi";
-import { CampaignFormValues } from "@/components/utilities/master/campaign/types";
+import { CampaignFormValues } from "@/components/master/campaign/types";
 import toast from "react-hot-toast";
 
 const MasterCampaignPage = () => {

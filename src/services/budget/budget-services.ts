@@ -9,7 +9,12 @@ export const getAllBudgets = async (data: ParamsBudget) => {
     );
     return response.data;
   } catch (error: any) {
-    return error.response.data;
+    if (error.response?.data) {
+      throw new Error(
+        error.response.data.error?.message || "Terjadi kesalahan",
+      );
+    }
+    throw error;
   }
 };
 
@@ -20,7 +25,12 @@ export const createBudgets = async (data: BudgetRequest) => {
     );
     return response.data;
   } catch (error: any) {
-    return error.response.data;
+    if (error.response?.data) {
+      throw new Error(
+        error.response.data.error?.message || "Terjadi kesalahan",
+      );
+    }
+    throw error;
   }
 };
 
@@ -31,6 +41,11 @@ export const updateBudgets = async (data: BudgetRequest) => {
     );
     return response.data;
   } catch (error: any) {
-    return error.response.data;
+    if (error.response?.data) {
+      throw new Error(
+        error.response.data.error?.message || "Terjadi kesalahan",
+      );
+    }
+    throw error;
   }
 };

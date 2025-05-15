@@ -6,15 +6,17 @@ import { useRouter } from "next/navigation";
 import { FaNewspaper, FaRegCircleCheck, FaXmark } from "react-icons/fa6";
 import DatePicker from "@/components/utilities/date-picker/date-picker";
 import { getAllCampaigns } from "@/services/campaign-services";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getAllPlatforms } from "@/services/platform-service";
 import { createRequest } from "@/services/request-services";
 import { BudgetRequestSchema } from "./schema";
 import { BudgetFormValues } from "./types";
 import ReactSelect from "@/components/utilities/react-select/react-select";
+import toast from "react-hot-toast";
 
 export default function InputPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const formatDateString = (date: Date) => {
     return date.toISOString().split("T")[0];
@@ -50,15 +52,21 @@ export default function InputPage() {
     retryDelay: 1000,
   });
 
+  const createMutation = useMutation({
+    mutationFn: createRequest,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["request"] });
+    },
+  });
+
   const onSubmit = async (values: BudgetFormValues, { setSubmitting }: any) => {
-    try {
-      await createRequest(values);
-      router.push("/request");
-    } catch (error) {
-      console.error("Error submitting form:", error);
-    } finally {
-      setSubmitting(false);
-    }
+    await toast.promise(createMutation.mutateAsync(values), {
+      loading: "Mengirim permintaan...",
+      success: "Request budget berhasil disimpan!",
+      error: (err) => `Gagal menyimpan request: ${err.message}`,
+    });
+    setSubmitting(false);
+    router.push("/request");
   };
 
   const handleCancel = () => {

@@ -17,10 +17,9 @@ import {
 } from "@/services/budget/budget-services";
 import { HiOutlinePlusCircle } from "react-icons/hi";
 import InputBudgetModal from "@/components/budget/input-modal";
-import {
-  BudgetFormValues,
-} from "@/components/budget/types";
+import { BudgetFormValues } from "@/components/budget/types";
 import { FaPencilAlt } from "react-icons/fa";
+import toast from "react-hot-toast";
 
 export default function BudgetPage() {
   const { data: session } = useSession();
@@ -70,11 +69,22 @@ export default function BudgetPage() {
     },
   });
 
-  const handleSubmit = (values: BudgetFormValues) => {
+  const handleSubmit = async (values: BudgetFormValues) => {
     if (editingBudget) {
-      updateMutation.mutate({ ...values, id: editingBudget.id });
+      await toast.promise(
+        updateMutation.mutateAsync({ ...values, id: editingBudget.id }),
+        {
+          loading: "Menyimpan perubahan...",
+          success: "Data berhasil diperbarui!",
+          error: (err) => `Gagal memperbarui: ${err.message}`,
+        },
+      );
     } else {
-      createMutation.mutate(values);
+      await toast.promise(createMutation.mutateAsync(values), {
+        loading: "Menyimpan perubahan...",
+        success: "Data berhasil diperbarui!",
+        error: (err) => `Gagal memperbarui: ${err.message}`,
+      });
     }
   };
 
