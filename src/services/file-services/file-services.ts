@@ -1,9 +1,7 @@
 import axiosInstance from "@/components/providers/axios-instance";
 import { API_URLS } from "@/lib/api-urls";
+import { UploadOptions } from "./types";
 
-interface UploadOptions {
-  onUploadProgress?: (progressEvent: any) => void;
-}
 
 export const uploadImage = async (file: File, options?: UploadOptions) => {
   try {

@@ -6,17 +6,17 @@ import {
   deletePlatforms,
   createPlatforms,
   updatePlatforms,
-} from "@/services/platform-service";
+} from "@/services/platform/platform-service";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { FaTable, FaPencilAlt, FaTrashAlt } from "react-icons/fa";
-import ConfirmationModal from "@/components/utilities/ConfirmModal";
+import ConfirmationModal from "@/components/utilities/confirm-modal/confirm-modal";
 import InputPlatformModal from "@/components/master/platform/InputPlatformModal";
 import { Button } from "flowbite-react";
 import { HiOutlinePlusCircle } from "react-icons/hi";
 import { PlatformFormValues } from "@/components/master/platform/types";
 import { Column } from "@/components/utilities/table-data/types";
-import { getImageUrl } from "@/services/file-services";
+import { getImageUrl } from "@/services/file-services/file-services";
 import toast from "react-hot-toast";
 
 const MasterPlatformPage = () => {

@@ -82,11 +82,8 @@ export function NavbarComponent() {
           inline
           label={
             <Avatar
-              alt="User settings"
-              img={
-                session?.user?.image ||
-                "https://flowbite.com/docs/images/people/profile-picture-5.jpg"
-              }
+              alt={session?.user?.name || "User"}
+              img={`https://ui-avatars.com/api/?name=${session?.user?.name}`}
               rounded
             />
           }
@@ -97,7 +94,7 @@ export function NavbarComponent() {
                 alt={session?.user?.name || "User"}
                 img={
                   session?.user?.image ||
-                  "https://flowbite.com/docs/images/people/profile-picture-5.jpg"
+                  `https://ui-avatars.com/api/?name=${session?.user?.name}`
                 }
                 size="sm"
                 rounded

@@ -1,16 +1,11 @@
 import axiosInstance from "@/components/providers/axios-instance";
 import { API_URLS } from "@/lib/api-urls";
+import { CreateBudgetRequest, RequestData, UpdateStatusRequest } from "./types";
 
-interface PlatformData {
-  name: string;
-  icon_url?: string;
-  color_code?: string;
-}
-
-export const getAllPlatforms = async () => {
+export const getDataRequest = async (data: RequestData) => {
   try {
     const response = await axiosInstance.get(
-      `${API_URLS.BASE_URL}/secure/v1/platform`,
+      `${API_URLS.BASE_URL}/secure/v1/request_budget?page=${data.page}&limit=${data.page_size}`,
     );
     return response.data;
   } catch (error: any) {
@@ -23,10 +18,10 @@ export const getAllPlatforms = async () => {
   }
 };
 
-export const createPlatforms = async (data: PlatformData) => {
+export const createRequest = async (data: CreateBudgetRequest) => {
   try {
     const response = await axiosInstance.post(
-      `${API_URLS.BASE_URL}/secure/v1/platform/create`,
+      `${API_URLS.BASE_URL}/secure/v1/request_budget/create`,
       data,
     );
     return response.data;
@@ -40,27 +35,11 @@ export const createPlatforms = async (data: PlatformData) => {
   }
 };
 
-export const updatePlatforms = async (id: number, data: PlatformData) => {
+export const updateStatusRequest = async (data: UpdateStatusRequest) => {
   try {
-    const response = await axiosInstance.put(
-      `${API_URLS.BASE_URL}/secure/v1/platform/${id}`,
+    const response = await axiosInstance.post(
+      `${API_URLS.BASE_URL}/secure/v1/request_budget/update_status`,
       data,
-    );
-    return response.data;
-  } catch (error: any) {
-    if (error.response?.data) {
-      throw new Error(
-        error.response.data.error?.message || "Terjadi kesalahan",
-      );
-    }
-    throw error;
-  }
-};
-
-export const deletePlatforms = async (id: number) => {
-  try {
-    const response = await axiosInstance.delete(
-      `${API_URLS.BASE_URL}/secure/v1/platform/${id}`,
     );
     return response.data;
   } catch (error: any) {

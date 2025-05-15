@@ -1,7 +1,7 @@
 "use client";
 
 import { useField, useFormikContext } from "formik";
-import React from "react";
+import React, { useMemo } from "react";
 import { ReactSelectProps, Option } from "./types";
 import dynamic from "next/dynamic";
 import { useTheme } from "next-themes";
@@ -21,12 +21,28 @@ export const ReactSelect = ({
   isClearable = true,
   isMulti = false,
   isDisabled = false,
-  className = "",
   usePortal = false,
+  className = "",
 }: ReactSelectProps) => {
   const { theme } = useTheme();
   const { setFieldValue, setFieldTouched } = useFormikContext();
   const [field, meta] = useField(name);
+
+  const selectedValue = useMemo(() => {
+    const currentValue = field.value;
+
+    if (currentValue === undefined || currentValue === null || currentValue === 0) {
+      return null;
+    }
+
+    if (isMulti) {
+      const values = Array.isArray(currentValue) ? currentValue : [currentValue];
+      return options.filter(option => values.includes(option.value));
+    } 
+    else {
+      return options.find(option => option.value === currentValue) || null;
+    }
+  }, [field.value, options, isMulti]);
 
   const handleChange = (selectedOption: any) => {
     if (isMulti) {
@@ -70,6 +86,7 @@ export const ReactSelect = ({
         isDisabled={isDisabled}
         menuPortalTarget={usePortal ? document.body : null}
         menuPosition={usePortal ? "absolute" : "absolute"}
+        value={selectedValue} // Use the converted value
         styles={{
           control: (base) => ({
             ...base,
@@ -95,7 +112,7 @@ export const ReactSelect = ({
           }),
           menuPortal: (base) => ({
             ...base,
-            zIndex: 9999
+            zIndex: 9999,
           }),
           option: (base, state) => ({
             ...base,
@@ -135,6 +152,10 @@ export const ReactSelect = ({
           }),
         }}
       />
+      
+      {meta.touched && meta.error && (
+        <div className="mt-1 text-xs text-red-500">{meta.error}</div>
+      )}
     </div>
   );
 };

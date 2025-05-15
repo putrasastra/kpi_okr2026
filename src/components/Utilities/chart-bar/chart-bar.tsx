@@ -11,6 +11,7 @@ import {
   Legend,
 } from "chart.js";
 import { useEffect, useState } from "react";
+import { BarChartProps } from "./types";
 
 ChartJS.register(
   CategoryScale,
@@ -21,28 +22,12 @@ ChartJS.register(
   Legend,
 );
 
-type BarChartProps = {
-  chartData: {
-    labels: string[];
-    datasets: {
-      label: string;
-      data: number[];
-      backgroundColor: string;
-      borderColor: string;
-      borderWidth?: number;
-    }[];
-  };
-};
-
 export default function BarChart({ chartData }: BarChartProps) {
   const [isDarkMode, setIsDarkMode] = useState(false);
 
-  // Detect dark mode
   useEffect(() => {
-    // Initialize with current mode
     setIsDarkMode(document.documentElement.classList.contains('dark'));
     
-    // Set up observer for theme changes
     const observer = new MutationObserver((mutations) => {
       mutations.forEach((mutation) => {
         if (mutation.attributeName === 'class') {

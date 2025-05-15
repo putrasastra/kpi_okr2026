@@ -2,16 +2,7 @@
 
 import { Button, Modal, ModalBody, ModalHeader } from "flowbite-react";
 import { HiOutlineExclamationCircle } from "react-icons/hi";
-
-interface ConfirmModalProps {
-  show: boolean;
-  onClose: () => void;
-  onConfirm: () => void;
-  title?: string;
-  message?: string;
-  confirmText?: string;
-  cancelText?: string;
-}
+import { ConfirmModalProps } from "./types";
 
 export const ConfirmModal = ({
   show,

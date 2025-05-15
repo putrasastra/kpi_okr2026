@@ -63,7 +63,7 @@ const InputBudgetModal: React.FC<InputBudgetModalProps> = ({
                   {({ field }: any) => (
                     <TextInput
                       id="name"
-                      placeholder="Masukkan nama platform"
+                      placeholder="Masukkan nama budget"
                       className="w-full transition-all duration-200 focus:ring-2 focus:ring-blue-300"
                       ref={nameInputRef}
                       {...field}
@@ -90,7 +90,7 @@ const InputBudgetModal: React.FC<InputBudgetModalProps> = ({
                   {({ field }: any) => (
                     <TextInput
                       id="description"
-                      placeholder="Masukkan nama platform"
+                      placeholder="Masukkan deskripsi budget"
                       className="w-full transition-all duration-200 focus:ring-2 focus:ring-blue-300"
                       {...field}
                       color={

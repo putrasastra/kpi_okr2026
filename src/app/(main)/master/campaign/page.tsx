@@ -6,11 +6,11 @@ import {
   deleteCampaigns,
   createCampaigns,
   updateCampaigns,
-} from "@/services/campaign-services";
+} from "@/services/campaign/campaign-services";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { FaTable, FaPencilAlt, FaTrashAlt } from "react-icons/fa";
-import ConfirmationModal from "@/components/utilities/ConfirmModal";
+import ConfirmationModal from "@/components/utilities/confirm-modal/confirm-modal";
 import InputCampaignModal from "@/components/master/campaign/InputCampaignModal";
 import { Button } from "flowbite-react";
 import { HiOutlinePlusCircle } from "react-icons/hi";
