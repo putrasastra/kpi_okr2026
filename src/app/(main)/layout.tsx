@@ -41,22 +41,32 @@ export default function LayoutWrapper({
     "/request": {
       title: "Request",
       icon: HiPaperAirplane,
-      breadcrumb: ["Dashboard", "Request"],
+      breadcrumb: ["Request"],
     },
     "/tracking": {
       title: "Tracking",
       icon: HiChartBar,
-      breadcrumb: ["Dashboard", "Tracking"],
-    },
-    "/laporan": {
-      title: "Laporan",
-      icon: HiDocumentText,
-      breadcrumb: ["Dashboard", "Laporan"],
+      breadcrumb: ["Tracking"],
     },
     "/budget": {
-      title: "Budget Management",
+      title: "Budget",
       icon: HiCurrencyDollar,
-      breadcrumb: ["Dashboard", "Budget Management"],
+      breadcrumb: ["Budget"],
+    },
+    "/request/input": {
+      title: "Request",
+      icon: HiCurrencyDollar,
+      breadcrumb: ["Request", "Input"],
+    },
+    "/master/campaign": {
+      title: "Master",
+      icon: HiCurrencyDollar,
+      breadcrumb: ["Master", "Campaign"],
+    },
+    "/master/platform": {
+      title: "Master",
+      icon: HiCurrencyDollar,
+      breadcrumb: ["Master", "Platform"],
     },
   };
 

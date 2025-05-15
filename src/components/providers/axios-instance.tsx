@@ -37,11 +37,7 @@ axiosInstance.interceptors.response.use(
   async function (err) {
     const originalRequest = err.config;
     
-    if (!err.response) {
-      return Promise.reject(err);
-    }
-    
-    if (err.response.status === 401 && !originalRequest._retry) {
+    if (err.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
       
       try {
@@ -60,7 +56,15 @@ axiosInstance.interceptors.response.use(
           
           originalRequest.headers["Authorization"] = `Bearer ${access_token}`;
           
+          // Update session dengan token baru
+          const event = new CustomEvent("session-update", {
+            detail: { accessToken: access_token }
+          });
+          window.dispatchEvent(event);
+          
           return axiosInstance(originalRequest);
+        } else {
+          throw new Error("Failed to refresh token");
         }
       } catch (error) {
         console.error("Token refresh failed:", error);

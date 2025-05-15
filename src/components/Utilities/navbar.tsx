@@ -136,7 +136,7 @@ export function NavbarComponent() {
           href="/home"
           className={`relative flex items-center gap-2 px-2 py-3 ${
             isActive("/home")
-              ? "rounded-md bg-white/25 md:bg-transparent md:px-0 dark:bg-blue-700/25"
+              ? "rounded-md bg-white/25 md:bg-transparent md:px-0 dark:bg-blue-700/25 md:dark:bg-transparent"
               : ""
           }`}
         >
@@ -150,7 +150,7 @@ export function NavbarComponent() {
           href="/request"
           className={`relative flex items-center gap-2 px-2 py-3 ${
             isActive("/request")
-              ? "rounded-md bg-white/25 md:bg-transparent md:px-0 dark:bg-blue-700/25"
+              ? "rounded-md bg-white/25 md:bg-transparent md:px-0 dark:bg-blue-700/25 md:dark:bg-transparent"
               : ""
           }`}
         >
@@ -164,7 +164,7 @@ export function NavbarComponent() {
           href="/tracking"
           className={`relative flex items-center gap-2 px-2 py-3 ${
             isActive("/tracking")
-              ? "rounded-md bg-white/25 md:bg-transparent md:px-0 dark:bg-blue-700/25"
+              ? "rounded-md bg-white/25 md:bg-transparent md:px-0 dark:bg-blue-700/25 md:dark:bg-transparent"
               : ""
           }`}
         >
@@ -180,7 +180,7 @@ export function NavbarComponent() {
             href="/budget"
             className={`relative flex items-center gap-2 px-2 py-3 ${
               isActive("/budget")
-                ? "rounded-md bg-white/25 md:bg-transparent md:px-0 dark:bg-blue-700/25"
+                ? "rounded-md bg-white/25 md:bg-transparent md:px-0 dark:bg-blue-700/25 md:dark:bg-transparent"
                 : ""
             }`}
           >
@@ -205,7 +205,7 @@ export function NavbarComponent() {
             <div
               className={`flex cursor-pointer items-center gap-2 px-2 py-3 ${
                 isActive("/master")
-                  ? "rounded-md bg-white/25 md:bg-transparent md:px-0 dark:bg-blue-700/25"
+                  ? "rounded-md bg-white/25 md:bg-transparent md:px-0 dark:bg-blue-700/25 md:dark:bg-transparent"
                   : ""
               }`}
               onClick={() => {

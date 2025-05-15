@@ -11,12 +11,11 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { FaTable, FaPencilAlt, FaTrashAlt } from "react-icons/fa";
 import ConfirmationModal from "@/components/utilities/ConfirmModal";
-import InputCampaignModal, {
-  CampaignFormValues,
-} from "@/components/utilities/InputCampaignModal";
-import { usePathname } from "next/navigation";
+import InputCampaignModal from "@/components/utilities/master/campaign/InputCampaignModal";
 import { Button } from "flowbite-react";
 import { HiOutlinePlusCircle } from "react-icons/hi";
+import { CampaignFormValues } from "@/components/utilities/master/campaign/types";
+import toast from "react-hot-toast";
 
 const MasterCampaignPage = () => {
   const queryClient = useQueryClient();
@@ -40,6 +39,8 @@ const MasterCampaignPage = () => {
     mutationFn: deleteCampaigns,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["campaign"] });
+      setShowDeleteModal(false);
+      setCampaignToDelete(null);
     },
   });
 
@@ -71,11 +72,13 @@ const MasterCampaignPage = () => {
     setShowDeleteModal(true);
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (campaignToDelete) {
-      deleteMutation.mutate(campaignToDelete);
-      setShowDeleteModal(false);
-      setCampaignToDelete(null);
+      await toast.promise(deleteMutation.mutateAsync(campaignToDelete), {
+        loading: "Menghapus data...",
+        success: "Data berhasil dihapus!",
+        error: (err) => `Gagal menghapus: ${err.message}`,
+      });
     }
   };
 
@@ -88,11 +91,22 @@ const MasterCampaignPage = () => {
     setIsModalOpen(true);
   };
 
-  const handleSubmit = (values: CampaignFormValues) => {
+  const handleSubmit = async (values: CampaignFormValues) => {
     if (editingCampaign) {
-      updateMutation.mutate({ id: editingCampaign.id, data: values });
+      await toast.promise(
+        updateMutation.mutateAsync({ id: editingCampaign.id, data: values }),
+        {
+          loading: "Menyimpan perubahan...",
+          success: "Data berhasil diperbarui!",
+          error: (err) => `Gagal memperbarui: ${err.message}`,
+        },
+      );
     } else {
-      createMutation.mutate(values);
+      await toast.promise(createMutation.mutateAsync(values), {
+        loading: "Membuat Data baru...",
+        success: "Data berhasil dibuat!",
+        error: (err) => `Gagal membuat data: ${err.message}`,
+      });
     }
   };
 

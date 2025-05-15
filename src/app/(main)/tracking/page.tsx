@@ -36,12 +36,22 @@ const TrackingPage = () => {
   lastWeek.setDate(today.getDate() - 7);
 
   const [showFilters, setShowFilters] = useState(false);
-  const [showDetail, setShowDetail] = useState(false);
   const [filter, setFilter] = useState<FilterValues>({
     platform_id: null,
     start_date: formatDateString(lastWeek),
     end_date: formatDateString(today),
   });
+
+  const [openDetailIds, setOpenDetailIds] = useState<Record<string, boolean>>(
+    {},
+  );
+
+  const toggleDetail = (itemId: string) => {
+    setOpenDetailIds((prev) => ({
+      ...prev,
+      [itemId]: !prev[itemId],
+    }));
+  };
 
   const { data: trackingData, isPending: isTrackingPending } =
     useQuery<TrackingResponse>({
@@ -280,13 +290,13 @@ const TrackingPage = () => {
               className="bg-primary-50 hover:bg-primary-100 space-y-4 rounded-lg px-5 py-3 dark:bg-gray-700 dark:hover:bg-gray-600"
             >
               <div
-                onClick={() => setShowDetail(!showDetail)}
+                onClick={() => toggleDetail(`item-${index}`)}
                 className="text-primary-500 flex cursor-pointer items-center justify-between text-base font-medium dark:text-gray-300"
               >
                 <h1>{item.username}</h1>
                 <div className="flex items-center gap-3">
                   <h1>{formatCurrency(item.total_budget)}</h1>
-                  {showDetail ? (
+                  {openDetailIds[`item-${index}`] ? (
                     <FaChevronDown className="text-primary-500 rotate-180 duration-300 dark:text-gray-300" />
                   ) : (
                     <FaChevronDown className="text-primary-500 duration-300 dark:text-gray-300" />
@@ -294,11 +304,11 @@ const TrackingPage = () => {
                 </div>
               </div>
 
-              {showDetail && (
+              {openDetailIds[`item-${index}`] && (
                 <hr className="border-gray-300 dark:border-gray-400" />
               )}
 
-              {showDetail &&
+              {openDetailIds[`item-${index}`] &&
                 item.platforms.map((platform, platformIndex) => (
                   <div
                     key={platformIndex}

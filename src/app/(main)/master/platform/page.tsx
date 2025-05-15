@@ -11,11 +11,13 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { FaTable, FaPencilAlt, FaTrashAlt } from "react-icons/fa";
 import ConfirmationModal from "@/components/utilities/ConfirmModal";
-import InputPlatformModal, {
-  PlatformFormValues,
-} from "@/components/utilities/InputPlatformModal";
+import InputPlatformModal from "@/components/utilities/master/platform/InputPlatformModal";
 import { Button } from "flowbite-react";
 import { HiOutlinePlusCircle } from "react-icons/hi";
+import { PlatformFormValues } from "@/components/utilities/master/platform/types";
+import { Column } from "@/components/utilities/table-data/types";
+import { getImageUrl } from "@/services/file-services";
+import toast from "react-hot-toast";
 
 const MasterPlatformPage = () => {
   const queryClient = useQueryClient();
@@ -41,6 +43,8 @@ const MasterPlatformPage = () => {
     mutationFn: deletePlatforms,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["platform"] });
+      setShowDeleteModal(false);
+      setPlatformToDelete(null);
     },
   });
 
@@ -60,6 +64,9 @@ const MasterPlatformPage = () => {
       setIsModalOpen(false);
       setEditingPlatform(null);
     },
+    onError: (error) => {
+      console.log('object');
+    }
   });
 
   const handleEdit = (item: any) => {
@@ -77,11 +84,13 @@ const MasterPlatformPage = () => {
     setShowDeleteModal(true);
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (platformToDelete) {
-      deleteMutation.mutate(platformToDelete);
-      setShowDeleteModal(false);
-      setPlatformToDelete(null);
+      await toast.promise(deleteMutation.mutateAsync(platformToDelete), {
+        loading: "Menghapus data...",
+        success: "Data berhasil dihapus!",
+        error: (err) => `Gagal menghapus: ${err.message}`,
+      });
     }
   };
 
@@ -99,15 +108,26 @@ const MasterPlatformPage = () => {
     setIsModalOpen(true);
   };
 
-  const handleSubmit = (values: PlatformFormValues) => {
+  const handleSubmit = async (values: PlatformFormValues) => {
     if (editingPlatform) {
-      updateMutation.mutate({ id: editingPlatform.id, data: values });
+      await toast.promise(
+        updateMutation.mutateAsync({ id: editingPlatform.id, data: values }),
+        {
+          loading: "Menyimpan perubahan...",
+          success: "Data berhasil diperbarui!",
+          error: (err) => `Gagal memperbarui: ${err.message}`,
+        },
+      );
     } else {
-      createMutation.mutate(values);
+      await toast.promise(createMutation.mutateAsync(values), {
+        loading: "Menyimpan perubahan...",
+        success: "Data berhasil diperbarui!",
+        error: (err) => `Gagal memperbarui: ${err.message}`,
+      });
     }
   };
 
-  const columns = [
+  const columns: Column[] = [
     {
       header: "Nama Platform",
       accessor: "name",
@@ -115,6 +135,15 @@ const MasterPlatformPage = () => {
     {
       header: "Icon URL",
       accessor: "icon_url",
+      cell: (item) => (
+        <>
+          <img
+            src={getImageUrl(item.icon_url, "original")}
+            alt="Preview"
+            className="h-12 w-auto object-contain p-2"
+          />
+        </>
+      ),
     },
     {
       header: "Kode Warna",

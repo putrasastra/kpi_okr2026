@@ -10,26 +10,8 @@ import {
 } from "flowbite-react";
 import { useRef } from "react";
 import { Formik, Form, Field, ErrorMessage } from "formik";
-import * as Yup from "yup";
-
-interface InputCampaignModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onSubmit: (values: CampaignFormValues) => void;
-  initialValues?: CampaignFormValues;
-  isEdit?: boolean;
-}
-
-export interface CampaignFormValues {
-  name: string;
-}
-
-const CampaignSchema = Yup.object().shape({
-  name: Yup.string()
-    .min(3, "Nama campaign minimal 3 karakter")
-    .max(50, "Nama campaign tidak boleh lebih dari 50 karakter")
-    .required("Nama campaign tidak boleh kosong"),
-});
+import { InputCampaignModalProps } from "./types";
+import { CampaignSchema } from "./schema";
 
 const InputCampaignModal: React.FC<InputCampaignModalProps> = ({
   isOpen,

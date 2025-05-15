@@ -10,28 +10,10 @@ import {
 } from "flowbite-react";
 import { useRef } from "react";
 import { Formik, Form, Field, ErrorMessage } from "formik";
-import * as Yup from "yup";
-
-interface InputPlatformModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onSubmit: (values: PlatformFormValues) => void;
-  initialValues?: PlatformFormValues;
-  isEdit?: boolean;
-}
-
-export interface PlatformFormValues {
-  name: string;
-  icon_url?: string;
-  color_code?: string;
-}
-
-const PlatformSchema = Yup.object().shape({
-  name: Yup.string()
-    .min(3, "Nama platform minimal 3 karakter")
-    .max(50, "Nama platform tidak boleh lebih dari 50 karakter")
-    .required("Nama platform tidak boleh kosong"),
-});
+import { InputPlatformModalProps } from "./types";
+import { PlatformSchema } from "./schema";
+// Import komponen ImageDropzone
+import ImageDropzone from "@/components/utilities/image-dropzone/image-dropzone";
 
 const InputPlatformModal: React.FC<InputPlatformModalProps> = ({
   isOpen,
@@ -93,34 +75,7 @@ const InputPlatformModal: React.FC<InputPlatformModalProps> = ({
                   className="mt-1.5 text-sm text-red-500"
                 />
               </div>
-              <div>
-                <Label
-                  htmlFor="icon_url"
-                  className="mb-1 block font-medium text-gray-700 dark:text-gray-200"
-                >
-                  Icon URL
-                </Label>
-                <Field name="icon_url">
-                  {({ field }: any) => (
-                    <TextInput
-                      id="icon_url"
-                      placeholder="Masukkan nama platform"
-                      className="w-full transition-all duration-200 focus:ring-2 focus:ring-blue-300"
-                      {...field}
-                      color={
-                        errors.icon_url && touched.icon_url
-                          ? "failure"
-                          : undefined
-                      }
-                    />
-                  )}
-                </Field>
-                <ErrorMessage
-                  name="icon_url"
-                  component="div"
-                  className="mt-1.5 text-sm text-red-500"
-                />
-              </div>
+              
               <div>
                 <Label
                   htmlFor="color_code"
@@ -132,7 +87,7 @@ const InputPlatformModal: React.FC<InputPlatformModalProps> = ({
                   {({ field }: any) => (
                     <TextInput
                       id="color_code"
-                      placeholder="Masukkan nama platform"
+                      placeholder="contoh: #4267B2"
                       className="w-full transition-all duration-200 focus:ring-2 focus:ring-blue-300"
                       {...field}
                       color={
@@ -145,6 +100,34 @@ const InputPlatformModal: React.FC<InputPlatformModalProps> = ({
                 </Field>
                 <ErrorMessage
                   name="color_code"
+                  component="div"
+                  className="mt-1.5 text-sm text-red-500"
+                />
+              </div>
+
+
+              <div>
+                <Label
+                  htmlFor="icon_url"
+                  className="mb-1 block font-medium text-gray-700 dark:text-gray-200"
+                >
+                  Icon
+                </Label>
+                <Field name="icon_url">
+                  {({ field, form }: any) => (
+                    <ImageDropzone 
+                      field={field} 
+                      form={form} 
+                      error={errors.icon_url}
+                      touched={touched.icon_url}
+                      maxSizeMB={2}
+                      dropzoneText="Klik untuk upload atau drag & drop"
+                      dropzoneSubText="SVG, PNG, atau JPG (maks. 2MB)"
+                    />
+                  )}
+                </Field>
+                <ErrorMessage
+                  name="icon_url"
                   component="div"
                   className="mt-1.5 text-sm text-red-500"
                 />
@@ -167,7 +150,6 @@ const InputPlatformModal: React.FC<InputPlatformModalProps> = ({
             type="submit"
             form="platform-form"
             className="bg-primary-500 hover:bg-primary-600 dark:bg-primary-600 dark:hover:bg-primary-700 cursor-pointer px-4 font-medium transition-all duration-200 hover:shadow-md"
-            disabled={isEdit ? false : false}
           >
             {isEdit ? "Update Platform" : "Tambah Platform"}
           </Button>
