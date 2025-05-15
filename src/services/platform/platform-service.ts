@@ -1,33 +1,11 @@
 import axiosInstance from "@/components/providers/axios-instance";
 import { API_URLS } from "@/lib/api-urls";
+import { PlatformData } from "./types";
 
-interface RequestData {
-  page: number;
-  page_size: number;
-}
-
-interface CreateBudgetRequest {
-  title: string;
-  description: string;
-  campaign_id: number;
-  amount: number;
-  platform_id: number;
-  campaign_start_date: string;
-  campaign_end_date: string;
-  target_audience: string;
-  urgent_flag: boolean;
-}
-
-interface UpdateStatusRequest {
-  id: number;
-  status: string;
-  rejection_reason?: string | null;
-}
-
-export const getDataRequest = async (data: RequestData) => {
+export const getAllPlatforms = async () => {
   try {
     const response = await axiosInstance.get(
-      `${API_URLS.BASE_URL}/secure/v1/request_budget?page=${data.page}&limit=${data.page_size}`,
+      `${API_URLS.BASE_URL}/secure/v1/platform`,
     );
     return response.data;
   } catch (error: any) {
@@ -40,10 +18,10 @@ export const getDataRequest = async (data: RequestData) => {
   }
 };
 
-export const createRequest = async (data: CreateBudgetRequest) => {
+export const createPlatforms = async (data: PlatformData) => {
   try {
     const response = await axiosInstance.post(
-      `${API_URLS.BASE_URL}/secure/v1/request_budget/create`,
+      `${API_URLS.BASE_URL}/secure/v1/platform/create`,
       data,
     );
     return response.data;
@@ -57,11 +35,27 @@ export const createRequest = async (data: CreateBudgetRequest) => {
   }
 };
 
-export const updateStatusRequest = async (data: UpdateStatusRequest) => {
+export const updatePlatforms = async (id: number, data: PlatformData) => {
   try {
-    const response = await axiosInstance.post(
-      `${API_URLS.BASE_URL}/secure/v1/request_budget/update_status`,
+    const response = await axiosInstance.put(
+      `${API_URLS.BASE_URL}/secure/v1/platform/${id}`,
       data,
+    );
+    return response.data;
+  } catch (error: any) {
+    if (error.response?.data) {
+      throw new Error(
+        error.response.data.error?.message || "Terjadi kesalahan",
+      );
+    }
+    throw error;
+  }
+};
+
+export const deletePlatforms = async (id: number) => {
+  try {
+    const response = await axiosInstance.delete(
+      `${API_URLS.BASE_URL}/secure/v1/platform/${id}`,
     );
     return response.data;
   } catch (error: any) {

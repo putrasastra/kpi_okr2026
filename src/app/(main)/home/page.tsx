@@ -16,16 +16,16 @@ import {
   FaTable,
   FaBarsProgress,
 } from "react-icons/fa6";
-import ProgressBarCustom from "@/components/utilities/ProgressBar";
+import ProgressBarCustom from "@/components/utilities/progress-bar/progress-bar";
 import { useEffect, useState } from "react";
-import { PaginationComponent } from "@/components/utilities/pagination";
+import { PaginationComponent } from "@/components/utilities/pagination/pagination";
 import { formatCurrency } from "@/lib/currency-format";
 import { useQuery } from "@tanstack/react-query";
-import { getDataDashboard } from "@/services/dashboard-services";
+import { getDataDashboard } from "@/services/dashboard/dashboard-services";
 import DataTableComponent from "@/components/utilities/table-data/table-data";
 import { Column } from "@/components/utilities/table-data/types";
 import { formatDatePeriode } from "@/lib/date-format";
-import { getDataRequest } from "@/services/request-services";
+import { getDataRequest } from "@/services/request/request-services";
 import Link from "next/link";
 
 export interface PlatformAmount {

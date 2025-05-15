@@ -14,6 +14,7 @@ export interface ReactSelectProps {
   isClearable?: boolean;
   isMulti?: boolean;
   isDisabled?: boolean;
-  className?: string;
   usePortal?: boolean;
+  value?: string;
+  className?: string;
 }

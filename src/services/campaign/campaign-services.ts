@@ -1,9 +1,6 @@
 import axiosInstance from "@/components/providers/axios-instance";
 import { API_URLS } from "@/lib/api-urls";
-
-interface CampaignData {
-  name: string;
-}
+import { CampaignData } from "./types";
 
 export const getAllCampaigns = async () => {
   try {

@@ -4,7 +4,11 @@ import { useRef, useState, useCallback } from "react";
 import { HiX } from "react-icons/hi";
 import { ImageDropzoneProps } from "./types";
 import { IoCloudUploadOutline } from "react-icons/io5";
-import { uploadImage, deleteImage, getImageUrl } from "@/services/file-services";
+import {
+  uploadImage,
+  deleteImage,
+  getImageUrl,
+} from "@/services/file-services/file-services";
 import { useMutation } from "@tanstack/react-query";
 
 const ImageDropzone: React.FC<ImageDropzoneProps> = ({
@@ -177,7 +181,7 @@ const ImageDropzone: React.FC<ImageDropzoneProps> = ({
         <div className="relative">
           <div className="overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700">
             <img
-              src={getImageUrl(preview, 'original')}
+              src={getImageUrl(preview, "original")}
               alt="Preview"
               className="mx-auto h-40 w-auto object-contain p-2"
             />

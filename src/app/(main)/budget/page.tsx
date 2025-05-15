@@ -3,7 +3,7 @@
 import { useSession } from "next-auth/react";
 import DataTableComponent from "@/components/utilities/table-data/table-data";
 import { Column } from "@/components/utilities/table-data/types";
-import { PaginationComponent } from "@/components/utilities/pagination";
+import { PaginationComponent } from "@/components/utilities/pagination/pagination";
 import { formatCurrency } from "@/lib/currency-format";
 import { dateFormatWithTime } from "@/lib/date-format";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";

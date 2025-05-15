@@ -3,13 +3,13 @@
 import { useSession } from "next-auth/react";
 import DataTableComponent from "@/components/utilities/table-data/table-data";
 import { Column } from "@/components/utilities/table-data/types";
-import { PaginationComponent } from "@/components/utilities/pagination";
+import { PaginationComponent } from "@/components/utilities/pagination/pagination";
 import { formatCurrency } from "@/lib/currency-format";
 import { formatDatePeriode } from "@/lib/date-format";
 import {
   getDataRequest,
   updateStatusRequest,
-} from "@/services/request-services";
+} from "@/services/request/request-services";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, Popover } from "flowbite-react";
 import { useState } from "react";

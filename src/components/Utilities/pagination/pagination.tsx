@@ -2,15 +2,7 @@
 
 import { Select } from "flowbite-react";
 import { HiChevronLeft, HiChevronRight } from "react-icons/hi";
-
-type PaginationProps = {
-  currentPage: number;
-  totalPages: number;
-  totalData: number;
-  pageSize: number; // Add this prop
-  onPageChange: (page: number) => void;
-  onPageSizeChange: (pageSize: number) => void; // Add this callback
-};
+import { PaginationProps } from "./types";
 
 export function PaginationComponent({
   currentPage,

@@ -1,6 +1,6 @@
 "use client";
 
-import { NavbarComponent } from "@/components/utilities/navbar";
+import { NavbarComponent } from "@/components/utilities/navbar/navbar";
 import { Breadcrumb, BreadcrumbItem, Button } from "flowbite-react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";

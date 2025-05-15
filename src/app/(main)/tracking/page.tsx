@@ -1,7 +1,7 @@
 "use client";
 
-import BarChart from "@/components/utilities/BarChart";
-import ProgressBarCustom from "@/components/utilities/ProgressBar";
+import BarChart from "@/components/utilities/chart-bar/chart-bar";
+import ProgressBarCustom from "@/components/utilities/progress-bar/progress-bar";
 import { Button, Popover, Select, Spinner } from "flowbite-react";
 import {
   FaBarsProgress,
@@ -14,7 +14,7 @@ import {
 import { PlatformAmount } from "../home/page";
 import { useQuery } from "@tanstack/react-query";
 import { formatCurrency } from "@/lib/currency-format";
-import { getDataTracking, getTopSpending } from "@/services/tracking-services";
+import { getDataTracking, getTopSpending } from "@/services/tracking/tracking-services";
 import { useMemo, useState } from "react";
 import DatePicker from "@/components/utilities/date-picker/date-picker";
 import { Form, Formik } from "formik";
@@ -25,7 +25,7 @@ import {
   TrackingResponse,
 } from "./types";
 import ReactSelect from "@/components/utilities/react-select/react-select";
-import { getAllPlatforms } from "@/services/platform-service";
+import { getAllPlatforms } from "@/services/platform/platform-service";
 
 const TrackingPage = () => {
   const formatDateString = (date: Date) => {

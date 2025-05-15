@@ -1,13 +1,7 @@
 "use client";
 
 import React from "react";
-
-type ProgressBarProps = {
-  progress: number;
-  label: string;
-  value: string;
-  color?: string;
-};
+import { ProgressBarProps } from "./types";
 
 export default function ProgressBarCustom({
   progress,
