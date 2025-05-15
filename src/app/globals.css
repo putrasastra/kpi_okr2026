@@ -13,6 +13,7 @@ body {
   font-family: var(--font-body);
 }
 
+@custom-variant dark (&:where(.dark, .dark *));
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -24,6 +25,18 @@ body {
   --max-width-8xl: 88rem;
   --max-width-9xl: 96rem;
   --max-width-10xl: 104rem;
+
+  --color-primary-50: #f0f4fa;
+  --color-primary-100: #d9e2f3;
+  --color-primary-200: #b3c5e6;
+  --color-primary-300: #8da8d9;
+  --color-primary-400: #6789cc;
+  --color-primary-500: #4267b2;
+  --color-primary-600: #385499;
+  --color-primary-700: #2d4380;
+  --color-primary-800: #233166;
+  --color-primary-900: #19244d;
+  --color-primary-950: #0f1733;
 }
 
 @media (prefers-color-scheme: dark) {

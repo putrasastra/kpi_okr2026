@@ -29,6 +29,20 @@ export const dateFormatWithSlash = (
   }
 };
 
+export const dateFormatWithTime = (
+  date: string | null | undefined,
+): string => {
+  if (!date) return "-";
+
+  try {
+    const parsedDate = parseISO(date);
+    return format(parsedDate, "dd/MM/yyyy hh:MM:ss", { locale: id });
+  } catch (error) {
+    console.error("Error formatting date:", error);
+    return date || "-";
+  }
+};
+
 export const formatDatePeriode = (startDate: string, endDate: string): string => {
   try {
     const start = new Date(startDate).toLocaleDateString("id-ID", {

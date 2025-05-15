@@ -14,7 +14,12 @@ export const getAllPlatforms = async () => {
     );
     return response.data;
   } catch (error: any) {
-    return error.response.data;
+    if (error.response?.data) {
+      throw new Error(
+        error.response.data.error?.message || "Terjadi kesalahan",
+      );
+    }
+    throw error;
   }
 };
 
@@ -26,7 +31,12 @@ export const createPlatforms = async (data: PlatformData) => {
     );
     return response.data;
   } catch (error: any) {
-    return error.response.data;
+    if (error.response?.data) {
+      throw new Error(
+        error.response.data.error?.message || "Terjadi kesalahan",
+      );
+    }
+    throw error;
   }
 };
 
@@ -38,7 +48,12 @@ export const updatePlatforms = async (id: number, data: PlatformData) => {
     );
     return response.data;
   } catch (error: any) {
-    return error.response.data;
+    if (error.response?.data) {
+      throw new Error(
+        error.response.data.error?.message || "Terjadi kesalahan",
+      );
+    }
+    throw error;
   }
 };
 
@@ -49,6 +64,11 @@ export const deletePlatforms = async (id: number) => {
     );
     return response.data;
   } catch (error: any) {
-    return error.response.data;
+    if (error.response?.data) {
+      throw new Error(
+        error.response.data.error?.message || "Terjadi kesalahan",
+      );
+    }
+    throw error;
   }
 };

@@ -31,7 +31,12 @@ export const getDataRequest = async (data: RequestData) => {
     );
     return response.data;
   } catch (error: any) {
-    return error.response.data;
+    if (error.response?.data) {
+      throw new Error(
+        error.response.data.error?.message || "Terjadi kesalahan",
+      );
+    }
+    throw error;
   }
 };
 
@@ -43,7 +48,12 @@ export const createRequest = async (data: CreateBudgetRequest) => {
     );
     return response.data;
   } catch (error: any) {
-    return error.response.data;
+    if (error.response?.data) {
+      throw new Error(
+        error.response.data.error?.message || "Terjadi kesalahan",
+      );
+    }
+    throw error;
   }
 };
 
@@ -55,6 +65,11 @@ export const updateStatusRequest = async (data: UpdateStatusRequest) => {
     );
     return response.data;
   } catch (error: any) {
-    return error.response.data;
+    if (error.response?.data) {
+      throw new Error(
+        error.response.data.error?.message || "Terjadi kesalahan",
+      );
+    }
+    throw error;
   }
 };

@@ -1,15 +1,21 @@
 "use client";
 
-import DataTableComponent from "@/components/Utilities/dataTable";
-import { getAllCampaigns, deleteCampaigns, createCampaigns, updateCampaigns } from "@/services/campaign-services";
+import DataTableComponent from "@/components/utilities/table-data/table-data";
+import {
+  getAllCampaigns,
+  deleteCampaigns,
+  createCampaigns,
+  updateCampaigns,
+} from "@/services/campaign-services";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { FaTable, FaPencilAlt, FaTrashAlt } from "react-icons/fa";
-import ConfirmationModal from "@/components/Utilities/ConfirmModal";
-import InputCampaignModal, { CampaignFormValues } from "@/components/Utilities/InputCampaignModal";
-import { usePathname } from "next/navigation";
+import ConfirmationModal from "@/components/utilities/ConfirmModal";
+import InputCampaignModal from "@/components/master/campaign/InputCampaignModal";
 import { Button } from "flowbite-react";
 import { HiOutlinePlusCircle } from "react-icons/hi";
+import { CampaignFormValues } from "@/components/master/campaign/types";
+import toast from "react-hot-toast";
 
 const MasterCampaignPage = () => {
   const queryClient = useQueryClient();
@@ -17,7 +23,10 @@ const MasterCampaignPage = () => {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [campaignToDelete, setCampaignToDelete] = useState<number | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingCampaign, setEditingCampaign] = useState<{ id: number; name: string } | null>(null);
+  const [editingCampaign, setEditingCampaign] = useState<{
+    id: number;
+    name: string;
+  } | null>(null);
 
   const { data, refetch, isPending, isError } = useQuery({
     queryKey: ["campaign"],
@@ -30,6 +39,8 @@ const MasterCampaignPage = () => {
     mutationFn: deleteCampaigns,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["campaign"] });
+      setShowDeleteModal(false);
+      setCampaignToDelete(null);
     },
   });
 
@@ -42,7 +53,8 @@ const MasterCampaignPage = () => {
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }: { id: number; data: CampaignFormValues }) => updateCampaigns(id, data),
+    mutationFn: ({ id, data }: { id: number; data: CampaignFormValues }) =>
+      updateCampaigns(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["campaign"] });
       setIsModalOpen(false);
@@ -60,11 +72,13 @@ const MasterCampaignPage = () => {
     setShowDeleteModal(true);
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (campaignToDelete) {
-      deleteMutation.mutate(campaignToDelete);
-      setShowDeleteModal(false);
-      setCampaignToDelete(null);
+      await toast.promise(deleteMutation.mutateAsync(campaignToDelete), {
+        loading: "Menghapus data...",
+        success: "Data berhasil dihapus!",
+        error: (err) => `Gagal menghapus: ${err.message}`,
+      });
     }
   };
 
@@ -77,11 +91,22 @@ const MasterCampaignPage = () => {
     setIsModalOpen(true);
   };
 
-  const handleSubmit = (values: CampaignFormValues) => {
+  const handleSubmit = async (values: CampaignFormValues) => {
     if (editingCampaign) {
-      updateMutation.mutate({ id: editingCampaign.id, data: values });
+      await toast.promise(
+        updateMutation.mutateAsync({ id: editingCampaign.id, data: values }),
+        {
+          loading: "Menyimpan perubahan...",
+          success: "Data berhasil diperbarui!",
+          error: (err) => `Gagal memperbarui: ${err.message}`,
+        },
+      );
     } else {
-      createMutation.mutate(values);
+      await toast.promise(createMutation.mutateAsync(values), {
+        loading: "Membuat Data baru...",
+        success: "Data berhasil dibuat!",
+        error: (err) => `Gagal membuat data: ${err.message}`,
+      });
     }
   };
 
@@ -97,14 +122,14 @@ const MasterCampaignPage = () => {
         <div className="flex justify-start gap-2">
           <button
             onClick={() => handleEdit(item.id, item.name)}
-            className="cursor-pointer rounded bg-blue-50 p-1.5 text-blue-500 transition-colors hover:bg-blue-100"
+            className="cursor-pointer rounded bg-blue-50 p-1.5 text-blue-500 transition-colors hover:bg-blue-100 dark:bg-gray-700 dark:hover:bg-gray-600"
             title="Edit"
           >
             <FaPencilAlt size={14} />
           </button>
           <button
             onClick={() => handleDelete(item.id)}
-            className="cursor-pointer rounded bg-red-50 p-1.5 text-red-500 transition-colors hover:bg-red-100"
+            className="cursor-pointer rounded bg-red-50 p-1.5 text-red-500 transition-colors hover:bg-red-100 dark:bg-gray-700 dark:hover:bg-gray-600"
             title="Delete"
           >
             <FaTrashAlt size={14} />
@@ -115,15 +140,17 @@ const MasterCampaignPage = () => {
   ];
 
   return (
-    <div className="space-y-7 rounded-lg bg-white p-4 shadow-md">
+    <div className="space-y-7 rounded-lg bg-white p-4 shadow-md transition-colors duration-200 dark:bg-gray-800">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div className="flex items-center gap-2">
-          <FaTable className="text-blue-800" />
-          <h1 className="text-lg font-medium">Data Campaign</h1>
+          <FaTable className="text-primary-500 transition-colors duration-200 dark:text-gray-100" />
+          <h1 className="text-lg font-medium transition-colors duration-200 dark:text-gray-100">
+            Data Campaign
+          </h1>
         </div>
         <Button
           size="sm"
-          className="w-full cursor-pointer bg-blue-800 font-normal shadow hover:bg-blue-900 md:w-fit"
+          className="bg-primary-500 hover:bg-primary-600 w-full cursor-pointer font-normal shadow md:w-fit dark:bg-gray-700 dark:hover:bg-gray-600"
           onClick={() => handleOpenModal()}
         >
           <HiOutlinePlusCircle className="mr-2 h-5 w-5" />
@@ -153,7 +180,9 @@ const MasterCampaignPage = () => {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onSubmit={handleSubmit}
-        initialValues={editingCampaign ? { name: editingCampaign.name } : undefined}
+        initialValues={
+          editingCampaign ? { name: editingCampaign.name } : undefined
+        }
         isEdit={!!editingCampaign}
       />
     </div>

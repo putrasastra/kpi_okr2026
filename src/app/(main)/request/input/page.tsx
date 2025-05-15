@@ -1,26 +1,22 @@
 "use client";
 
 import { Field, Form, Formik, ErrorMessage } from "formik";
-import {
-  Button,
-  Checkbox,
-  Label,
-  Select,
-  Textarea,
-  TextInput,
-} from "flowbite-react";
+import { Button, Checkbox, Label, Textarea, TextInput } from "flowbite-react";
 import { useRouter } from "next/navigation";
 import { FaNewspaper, FaRegCircleCheck, FaXmark } from "react-icons/fa6";
-import DatePicker from "@/components/Utilities/datePicker";
+import DatePicker from "@/components/utilities/date-picker/date-picker";
 import { getAllCampaigns } from "@/services/campaign-services";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getAllPlatforms } from "@/services/platform-service";
 import { createRequest } from "@/services/request-services";
 import { BudgetRequestSchema } from "./schema";
 import { BudgetFormValues } from "./types";
+import ReactSelect from "@/components/utilities/react-select/react-select";
+import toast from "react-hot-toast";
 
 export default function InputPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const formatDateString = (date: Date) => {
     return date.toISOString().split("T")[0];
@@ -56,17 +52,21 @@ export default function InputPage() {
     retryDelay: 1000,
   });
 
-  const onSubmit = async (values: BudgetFormValues, { setSubmitting }: any) => {
-    try {
-      console.log("Form values:", values);
+  const createMutation = useMutation({
+    mutationFn: createRequest,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["request"] });
+    },
+  });
 
-      await createRequest(values);
-      router.push("/request");
-    } catch (error) {
-      console.error("Error submitting form:", error);
-    } finally {
-      setSubmitting(false);
-    }
+  const onSubmit = async (values: BudgetFormValues, { setSubmitting }: any) => {
+    await toast.promise(createMutation.mutateAsync(values), {
+      loading: "Mengirim permintaan...",
+      success: "Request budget berhasil disimpan!",
+      error: (err) => `Gagal menyimpan request: ${err.message}`,
+    });
+    setSubmitting(false);
+    router.push("/request");
   };
 
   const handleCancel = () => {
@@ -74,10 +74,12 @@ export default function InputPage() {
   };
 
   return (
-    <div className="space-y-7 rounded-lg bg-white p-4 shadow-md">
+    <div className="space-y-7 rounded-lg bg-white p-4 shadow-md transition-colors duration-200 dark:bg-gray-800">
       <div className="flex items-center gap-2">
-        <FaNewspaper className="text-blue-800" />
-        <h1 className="text-lg font-medium">Input Budget</h1>
+        <FaNewspaper className="text-primary-500 transition-colors duration-200 dark:text-gray-100" />
+        <h1 className="text-lg font-medium transition-colors duration-200 dark:text-gray-100">
+          Input Budget
+        </h1>
       </div>
 
       <Formik
@@ -90,7 +92,7 @@ export default function InputPage() {
             <div className="space-y-2">
               <label
                 htmlFor="title"
-                className="block text-sm font-medium text-gray-900"
+                className="block text-sm font-medium text-gray-900 dark:text-gray-200"
               >
                 Judul <span className="text-red-500">*</span>
               </label>
@@ -113,31 +115,21 @@ export default function InputPage() {
             <div className="space-y-2">
               <label
                 htmlFor="campaign_id"
-                className="block text-sm font-medium text-gray-900"
+                className="block text-sm font-medium text-gray-900 dark:text-gray-200"
               >
                 Tujuan Campaign <span className="text-red-500">*</span>
               </label>
-              <Field
-                as={Select}
+              <ReactSelect
                 id="campaign_id"
-                onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
-                  setFieldValue("campaign_id", Number(e.target.value));
-                }}
-                className={
-                  errors.campaign_id && touched.campaign_id
-                    ? "border-red-500"
-                    : ""
+                name="campaign_id"
+                placeholder="Pilih campaign"
+                options={
+                  dataCampaigns?.data?.map((campaign: any) => ({
+                    value: campaign.id,
+                    label: campaign.name,
+                  })) || []
                 }
-              >
-                <option hidden value="">
-                  Pilih campaign
-                </option>
-                {dataCampaigns?.data?.map((campaign: any) => (
-                  <option key={campaign.id} value={campaign.id}>
-                    {campaign.name}
-                  </option>
-                ))}
-              </Field>
+              />
               <ErrorMessage name="campaign_id">
                 {(msg) => (
                   <div className="mt-1 text-xs text-red-500">{msg}</div>
@@ -148,31 +140,21 @@ export default function InputPage() {
             <div className="space-y-2">
               <label
                 htmlFor="platform"
-                className="block text-sm font-medium text-gray-900"
+                className="block text-sm font-medium text-gray-900 dark:text-gray-200"
               >
                 Platform <span className="text-red-500">*</span>
               </label>
-              <Field
-                as={Select}
-                id="platform"
-                onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
-                  setFieldValue("platform_id", Number(e.target.value));
-                }}
-                className={
-                  errors.platform_id && touched.platform_id
-                    ? "border-red-500"
-                    : ""
+              <ReactSelect
+                id="platform_id"
+                name="platform_id"
+                placeholder="Pilih platform"
+                options={
+                  dataPlatforms?.data?.map((platform: any) => ({
+                    value: platform.id,
+                    label: platform.name,
+                  })) || []
                 }
-              >
-                <option hidden value="">
-                  Pilih platform
-                </option>
-                {dataPlatforms?.data?.map((platform: any) => (
-                  <option key={platform.id} value={platform.id}>
-                    {platform.name}
-                  </option>
-                ))}
-              </Field>
+              />
               <ErrorMessage name="platform_id">
                 {(msg) => (
                   <div className="mt-1 text-xs text-red-500">{msg}</div>
@@ -183,7 +165,7 @@ export default function InputPage() {
             <div className="space-y-2">
               <label
                 htmlFor="amount"
-                className="block text-sm font-medium text-gray-900"
+                className="block text-sm font-medium text-gray-900 dark:text-gray-200"
               >
                 Jumlah Budget <span className="text-red-500">*</span>
               </label>
@@ -208,7 +190,7 @@ export default function InputPage() {
             <div className="space-y-2">
               <label
                 htmlFor="target_audience"
-                className="block text-sm font-medium text-gray-900"
+                className="block text-sm font-medium text-gray-900 dark:text-gray-200"
               >
                 Target Audience <span className="text-red-500">*</span>
               </label>
@@ -230,7 +212,7 @@ export default function InputPage() {
             </div>
 
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-900">
+              <label className="block text-sm font-medium text-gray-900 dark:text-gray-200">
                 Periode Kampanye <span className="text-red-500">*</span>
               </label>
               <DatePicker
@@ -254,7 +236,7 @@ export default function InputPage() {
             <div className="space-y-2 md:col-span-2">
               <label
                 htmlFor="description"
-                className="block text-sm font-medium text-gray-900"
+                className="block text-sm font-medium text-gray-900 dark:text-gray-200"
               >
                 Deskripsi
               </label>
@@ -303,7 +285,7 @@ export default function InputPage() {
               <Button
                 onClick={handleCancel}
                 outline
-                className="w-full cursor-pointer border-red-500 font-normal text-red-500 shadow hover:border-red-500 hover:bg-red-50 hover:text-red-600 md:w-fit"
+                className="w-full cursor-pointer border-red-500 font-normal text-red-500 shadow hover:border-red-500 hover:bg-red-50 hover:text-red-600 md:w-fit dark:border-gray-600 dark:text-gray-300 dark:hover:border-gray-600 dark:hover:bg-gray-700"
                 type="button"
               >
                 <FaXmark className="mr-2 h-5 w-5" />
@@ -311,7 +293,7 @@ export default function InputPage() {
               </Button>
               <Button
                 type="submit"
-                className="w-full cursor-pointer bg-blue-800 font-normal shadow hover:bg-blue-900 md:w-fit"
+                className="bg-primary-500 hover:bg-primary-600 w-full cursor-pointer font-normal shadow md:w-fit dark:bg-gray-500 hover:dark:bg-gray-600"
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (

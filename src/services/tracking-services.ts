@@ -15,7 +15,12 @@ export const getDataTracking = async (data: RequestData) => {
     );
     return response.data;
   } catch (error: any) {
-    return error.response.data;
+    if (error.response?.data) {
+      throw new Error(
+        error.response.data.error?.message || "Terjadi kesalahan",
+      );
+    }
+    throw error;
   }
 };
 
@@ -27,6 +32,11 @@ export const getTopSpending = async (data: RequestData) => {
     );
     return response.data;
   } catch (error: any) {
-    return error.response.data;
+    if (error.response?.data) {
+      throw new Error(
+        error.response.data.error?.message || "Terjadi kesalahan",
+      );
+    }
+    throw error;
   }
 };

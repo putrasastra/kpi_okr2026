@@ -1,8 +1,9 @@
 "use client";
 
 import { useSession } from "next-auth/react";
-import DataTableComponent, { Column } from "@/components/Utilities/dataTable";
-import { PaginationComponent } from "@/components/Utilities/pagination";
+import DataTableComponent from "@/components/utilities/table-data/table-data";
+import { Column } from "@/components/utilities/table-data/types";
+import { PaginationComponent } from "@/components/utilities/pagination";
 import { formatCurrency } from "@/lib/currency-format";
 import { formatDatePeriode } from "@/lib/date-format";
 import {
@@ -10,9 +11,10 @@ import {
   updateStatusRequest,
 } from "@/services/request-services";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Popover } from "flowbite-react";
+import { Button, Popover } from "flowbite-react";
 import { useState } from "react";
-import { FaEllipsisVertical, FaTable } from "react-icons/fa6";
+import { FaArrowsRotate, FaTable } from "react-icons/fa6";
+import ApprovalModal from "@/components/request/approval-modal/approval-modal";
 
 export default function RequestPage() {
   const { data: session } = useSession();
@@ -20,12 +22,14 @@ export default function RequestPage() {
 
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const isAdmin = session?.user?.role === "ROLE_DISTRIBUTOR";
+  const [showModal, setShowModal] = useState(false);
+  const [selectedItemId, setSelectedItemId] = useState<number | null>(null);
+  const isAdvertiser = session?.user?.role === "ROLE_ADVERTISER";
 
   const onPageChange = (page: number) => setCurrentPage(page);
   const onPageSizeChange = (size: number) => {
     setPageSize(size);
-    setCurrentPage(1); 
+    setCurrentPage(1);
   };
 
   const { data, isPending, isError, refetch } = useQuery({
@@ -35,20 +39,32 @@ export default function RequestPage() {
     retryDelay: 1000,
   });
 
-  const { mutate: approveRequest, isPending: isApproving } = useMutation({
-    mutationFn: (id: number) => updateStatusRequest({ id, status: "APPROVED" }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["request"] });
-    },
-  });
+  const { mutate: updateRequestStatus, isPending: isUpdatingStatus } =
+    useMutation({
+      mutationFn: (params: {
+        id: number;
+        status: string;
+        rejection_reason?: string;
+      }) => updateStatusRequest(params),
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["request"] });
+        setShowModal(false);
+        setSelectedItemId(null);
+      },
+    });
 
-  const { mutate: rejectRequest, isPending: isRejecting } = useMutation({
-    mutationFn: (id: number) =>
-      updateStatusRequest({ id, status: "REJECT", rejection_reason: null }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["request"] });
-    },
-  });
+  const handleStatusUpdate = (data: {
+    status: "APPROVED" | "REJECT";
+    rejectionReason?: string;
+  }) => {
+    if (!selectedItemId) return;
+
+    updateRequestStatus({
+      id: selectedItemId,
+      status: data.status,
+      rejection_reason: data.rejectionReason,
+    });
+  };
 
   const baseColumns: Column[] = [
     {
@@ -116,56 +132,34 @@ export default function RequestPage() {
     header: "Act",
     accessor: "action",
     cell: (item) => {
-      const [showActions, setShowActions] = useState(false);
+      const openStatusModal = (id: number) => {
+        setSelectedItemId(id);
+        setShowModal(true);
+      };
 
       return (
-        <Popover
-          open={showActions}
-          onOpenChange={setShowActions}
-          placement="bottom"
-          content={
-            <div className="flex flex-col gap-2 p-2 whitespace-nowrap">
-              <button
-                onClick={() => {
-                  approveRequest(item.id);
-                  setShowActions(false);
-                }}
-                className="w-32 cursor-pointer items-center rounded border border-green-500 px-2.5 py-1.5 text-xs font-medium text-green-500 hover:bg-green-50"
-              >
-                Approve
-              </button>
-              <button
-                onClick={() => {
-                  rejectRequest(item.id);
-                  setShowActions(false);
-                }}
-                className="w-32 cursor-pointer items-center rounded border border-red-500 px-2.5 py-1.5 text-xs font-medium text-red-500 hover:bg-red-50"
-              >
-                Reject
-              </button>
-            </div>
-          }
+        <Button
+          size="xs"
+          disabled={item.status !== "PENDING"}
+          onClick={() => openStatusModal(item.id)}
+          className="bg-primary-500 hover:bg-primary-600 cursor-pointer text-white dark:bg-gray-500 dark:hover:bg-gray-600"
         >
-          <button
-            disabled={item.status !== "PENDING"}
-            className="cursor-pointer p-1 text-blue-600 disabled:cursor-default disabled:opacity-50"
-            onClick={() => setShowActions(!showActions)}
-          >
-            <FaEllipsisVertical />
-          </button>
-        </Popover>
+          <FaArrowsRotate className="h-3.5 w-3.5" />
+        </Button>
       );
     },
   };
 
-  const columns = isAdmin ? [...baseColumns, actionColumn] : baseColumns;
+  const columns = !isAdvertiser ? [...baseColumns, actionColumn] : baseColumns;
 
   return (
-    <div className="space-y-7 rounded-lg bg-white p-4 shadow-md">
+    <div className="space-y-7 rounded-lg bg-white p-4 shadow-md transition-colors duration-200 dark:bg-gray-800">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div className="flex items-center gap-2">
-          <FaTable className="text-blue-800" />
-          <h1 className="text-lg font-medium">Data Request</h1>
+          <FaTable className="text-primary-500 transition-colors duration-200 dark:text-gray-100" />
+          <h1 className="text-lg font-medium transition-colors duration-200 dark:text-gray-100">
+            Data Request
+          </h1>
         </div>
       </div>
 
@@ -175,6 +169,9 @@ export default function RequestPage() {
         isPending={isPending}
         isError={isError}
         refetch={refetch}
+        showNumbering={true}
+        pageSize={pageSize}
+        currentPage={currentPage}
       />
 
       <PaginationComponent
@@ -184,6 +181,14 @@ export default function RequestPage() {
         pageSize={pageSize}
         onPageChange={onPageChange}
         onPageSizeChange={onPageSizeChange}
+      />
+
+      <ApprovalModal
+        isOpen={showModal}
+        onClose={() => setShowModal(false)}
+        onSubmit={handleStatusUpdate}
+        isLoading={isUpdatingStatus}
+        itemId={selectedItemId}
       />
     </div>
   );

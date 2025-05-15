@@ -3,6 +3,8 @@ import { Poppins, Roboto } from "next/font/google";
 import "./globals.css";
 import { ThemeModeScript } from "flowbite-react";
 import { TanstackProviders } from "@/components/providers/tanstack-providers";
+import ThemeProviders from "@/components/providers/theme-providers";
+import { Toaster } from "react-hot-toast";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -34,9 +36,14 @@ export default function RootLayout({
         <ThemeModeScript />
       </head>
       <body className={`${roboto.variable}`}>
-        <main className="min-h-screen bg-gray-100">
-          <TanstackProviders>{children}</TanstackProviders>
-        </main>
+        <ThemeProviders>
+          <main className="min-h-screen bg-gray-100 transition-colors duration-200 dark:bg-gray-900">
+            <TanstackProviders>
+              <Toaster position="top-center" reverseOrder={false} />
+              {children}
+            </TanstackProviders>
+          </main>
+        </ThemeProviders>
       </body>
     </html>
   );

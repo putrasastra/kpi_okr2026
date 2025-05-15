@@ -46,13 +46,17 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex h-screen w-screen items-center justify-center bg-gray-100">
+    <div className="flex h-screen w-screen items-center justify-center bg-gray-100 transition-colors duration-200 dark:bg-gray-900">
       <Card className="w-sm">
-        <h1 className="text-xl font-bold text-blue-600">Ads Budget</h1>
-        <h1 className="font-poppins text-2xl font-bold">Welcome Back</h1>
+        <h1 className="text-xl font-bold text-primary-500 dark:text-white">
+          Ads Budget
+        </h1>
+        <h1 className="font-poppins text-2xl font-bold dark:text-white">
+          Welcome Back
+        </h1>
         <h2 className="text-gray-400">
           Gunakan akun sellin untuk login. Belum memiliki akun?{" "}
-          <span className="font-medium text-blue-600">
+          <span className="font-medium text-primary-500 dark:text-white">
             <Link href="register">Contact Admin</Link>
           </span>
         </h2>
@@ -96,7 +100,7 @@ export default function LoginPage() {
           </div>
           <Button
             type="submit"
-            className="mt-4 cursor-pointer"
+            className="mt-4 cursor-pointer bg-primary-500 hover:bg-primary-600"
             disabled={loading}
           >
             {loading ? (

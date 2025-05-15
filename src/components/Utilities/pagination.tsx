@@ -43,9 +43,9 @@ export function PaginationComponent({
   return (
     <div className="flex flex-col items-center justify-between md:flex-row">
       <div className="mt-5 flex w-full items-center justify-between gap-4 md:mt-0 md:justify-start">
-        <Select 
-          id="page-size" 
-          sizing="sm" 
+        <Select
+          id="page-size"
+          sizing="sm"
           className="w-18"
           value={pageSize.toString()}
           onChange={(e) => onPageSizeChange(parseInt(e.target.value, 10))}
@@ -56,8 +56,10 @@ export function PaginationComponent({
           <option value="75">75</option>
           <option value="100">100</option>
         </Select>
-        <div className="text-sm text-gray-500">
-          {totalData > 0 ? `${startItem} - ${endItem} of ${totalData}` : "0 results"}
+        <div className="text-sm text-gray-500 dark:text-gray-300">
+          {totalData > 0
+            ? `${startItem} - ${endItem} of ${totalData}`
+            : "0 results"}
         </div>
       </div>
 
@@ -66,9 +68,9 @@ export function PaginationComponent({
           <button
             onClick={() => currentPage > 1 && onPageChange(currentPage - 1)}
             disabled={currentPage === 1}
-            className="cursor-pointer rounded-l-md border border-gray-200 bg-white px-3 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+            className="cursor-pointer rounded-l-md border border-gray-200 bg-white px-3 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-gray-700 dark:text-gray-300"
           >
-            <HiChevronLeft className="h-5 w-5 text-blue-800" />
+            <HiChevronLeft className="h-5 w-5 text-primary-500 dark:text-gray-300 dark:hover:text-gray-500" />
           </button>
 
           {getPageNumbers().map((page) => (
@@ -77,8 +79,8 @@ export function PaginationComponent({
               onClick={() => onPageChange(page)}
               className={`cursor-pointer px-3 ${
                 currentPage === page
-                  ? "border border-l-0 border-blue-800 bg-blue-800 font-medium text-white shadow-md"
-                  : "border border-l-0 border-gray-200 bg-white text-blue-800 hover:bg-gray-100"
+                  ? "border border-l-0 border-primary-500 bg-primary-500 font-medium text-white shadow-md dark:border-gray-300 dark:bg-gray-400 dark:text-gray-300 dark:hover:text-gray-500"
+                  : "border border-l-0 border-gray-200 bg-white text-primary-500 hover:bg-gray-100 dark:bg-gray-700 dark:text-gray-300 dark:hover:text-gray-500"
               }`}
             >
               {page}
@@ -90,9 +92,9 @@ export function PaginationComponent({
               currentPage < totalPages && onPageChange(currentPage + 1)
             }
             disabled={currentPage === totalPages}
-            className="cursor-pointer rounded-r-md border border-l-0 border-gray-200 bg-white px-3 py-1.5 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+            className="cursor-pointer rounded-r-md border border-l-0 border-gray-200 bg-white px-3 py-1.5 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-gray-700 dark:text-gray-300"
           >
-            <HiChevronRight className="h-5 w-5 text-blue-800" />
+            <HiChevronRight className="h-5 w-5 text-primary-500 dark:text-gray-300 dark:hover:text-gray-500" />
           </button>
         </div>
       </div>

@@ -3,7 +3,7 @@ import { getToken } from "next-auth/jwt";
 import { NextRequest } from "next/server";
 
 const protectedRoutes = ["/home", "/request", "/tracking"];
-const distributorOnlyRoutes = ["/master"];
+const adminOnlyRoutes = ["/master"];
 
 export async function middleware(request: NextRequest) {
   const token = await getToken({
@@ -17,7 +17,7 @@ export async function middleware(request: NextRequest) {
     (route) => pathname === route || pathname.startsWith(`${route}/`),
   );
 
-  const isDistributorOnlyRoute = distributorOnlyRoutes.some(
+  const isAdminOnlyRoute = adminOnlyRoutes.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`),
   );
 
@@ -34,7 +34,11 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (token && isDistributorOnlyRoute && token.role !== "ROLE_DISTRIBUTOR") {
+  if (
+    token &&
+    isAdminOnlyRoute &&
+    !["ROLE_DISTRIBUTOR", "ROLE_PIUTANG"].includes(token.role || "")
+  ) {
     return NextResponse.redirect(
       new URL("/home?accessDenied=true", request.url),
     );
