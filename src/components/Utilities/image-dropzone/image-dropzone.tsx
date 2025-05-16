@@ -186,6 +186,8 @@ const ImageDropzone: React.FC<ImageDropzoneProps> = ({
               src={getImageUrl(preview, "original")}
               alt="Preview"
               className="mx-auto h-40 w-auto object-contain p-2"
+              width={100}
+              height={100}
             />
 
             {isUploading && (

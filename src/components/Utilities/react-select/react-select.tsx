@@ -31,16 +31,17 @@ export const ReactSelect = ({
   const selectedValue = useMemo(() => {
     const currentValue = field.value;
 
-    if (currentValue === undefined || currentValue === null || currentValue === 0) {
+    if (currentValue === undefined || currentValue === null) {
       return null;
     }
 
     if (isMulti) {
-      const values = Array.isArray(currentValue) ? currentValue : [currentValue];
-      return options.filter(option => values.includes(option.value));
-    } 
-    else {
-      return options.find(option => option.value === currentValue) || null;
+      const values = Array.isArray(currentValue)
+        ? currentValue
+        : [currentValue];
+      return options.filter((option) => values.includes(option.value));
+    } else {
+      return options.find((option) => option.value === currentValue) || null;
     }
   }, [field.value, options, isMulti]);
 
@@ -53,7 +54,7 @@ export const ReactSelect = ({
           : [],
       );
     } else {
-      setFieldValue(name, selectedOption?.value || 0);
+      setFieldValue(name, selectedOption?.value || null);
     }
   };
 
@@ -152,7 +153,7 @@ export const ReactSelect = ({
           }),
         }}
       />
-      
+
       {meta.touched && meta.error && (
         <div className="mt-1 text-xs text-red-500">{meta.error}</div>
       )}
