@@ -2,7 +2,7 @@ version: '3.8'
 
 services:
   ads-budget:
-    image: ads-budget-fe
+    image: maxzycon/ads-budget-fe
     container_name: ads-budget-fe
     build:
       context: .
