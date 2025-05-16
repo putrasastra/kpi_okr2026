@@ -32,12 +32,12 @@ const InputBudgetModal: React.FC<InputBudgetModalProps> = ({
     <Modal show={isOpen} size="md" onClose={onClose} dismissible>
       <div className="from-primary-50 rounded-t-lg border-b border-gray-100 bg-gradient-to-r to-indigo-50 p-6 dark:border-gray-700 dark:from-gray-800 dark:to-gray-700">
         <h3 className="text-2xl font-semibold text-gray-800 dark:text-white">
-          {isEdit ? "Edit Platform" : "Tambah Platform"}
+          {isEdit ? "Edit Budget" : "Tambah Budget"}
         </h3>
         <p className="mt-1 text-sm text-gray-500 dark:text-gray-300">
           {isEdit
-            ? "Ubah nama platform yang sudah ada"
-            : "Buat pilihan platform baru"}
+            ? "Ubah nama budget yang sudah ada"
+            : "Buat pilihan budget baru"}
         </p>
       </div>
 
@@ -51,7 +51,7 @@ const InputBudgetModal: React.FC<InputBudgetModalProps> = ({
           }}
         >
           {({ errors, touched, values, setFieldValue }) => (
-            <Form id="platform-form" className="space-y-5">
+            <Form id="budget-form" className="space-y-5">
               <div>
                 <Label
                   htmlFor="name"
@@ -119,7 +119,7 @@ const InputBudgetModal: React.FC<InputBudgetModalProps> = ({
                     <TextInput
                       type="number"
                       id="total_amount"
-                      placeholder="Masukkan nama platform"
+                      placeholder="Masukkan nama budget"
                       className="w-full transition-all duration-200 focus:ring-2 focus:ring-blue-300"
                       {...field}
                       color={
@@ -181,11 +181,11 @@ const InputBudgetModal: React.FC<InputBudgetModalProps> = ({
           </Button>
           <Button
             type="submit"
-            form="platform-form"
+            form="budget-form"
             className="bg-primary-500 hover:bg-primary-600 dark:bg-primary-600 dark:hover:bg-primary-700 cursor-pointer px-4 font-medium transition-all duration-200 hover:shadow-md"
             disabled={isEdit ? false : false}
           >
-            {isEdit ? "Update Platform" : "Tambah Platform"}
+            {isEdit ? "Update Budget" : "Tambah Budget"}
           </Button>
         </div>
       </ModalFooter>

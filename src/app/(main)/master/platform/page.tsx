@@ -143,6 +143,8 @@ const MasterPlatformPage = () => {
             src={getImageUrl(item.icon_url, "original")}
             alt="Preview"
             className="h-12 w-auto object-contain p-2"
+            width={100}
+            height={100}
           />
         </>
       ),
