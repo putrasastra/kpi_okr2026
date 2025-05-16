@@ -29,7 +29,7 @@ export default function BudgetPage() {
   const [pageSize, setPageSize] = useState(10);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingBudget, setEditingBudget] = useState<{
-    id: number;
+    id: number | undefined | null;
     name: string;
     description: string;
     total_amount: number;
@@ -88,7 +88,7 @@ export default function BudgetPage() {
     }
   };
 
-  const handleEdit = (item: any) => {
+  const handleEdit = (item: BudgetFormValues) => {
     setEditingBudget({
       id: item.id,
       name: item.name,

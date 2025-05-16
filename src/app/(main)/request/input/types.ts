@@ -9,3 +9,15 @@ export interface BudgetFormValues {
   target_audience: string;
   urgent_flag: boolean;
 }
+
+export interface CampaignData {
+  id: number;
+  name: string;
+}
+
+export interface PlatformData {
+  id: number;
+  name: string;
+  icon_url: string;
+  color_code: string;
+}

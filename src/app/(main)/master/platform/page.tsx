@@ -18,6 +18,8 @@ import { PlatformFormValues } from "@/components/master/platform/types";
 import { Column } from "@/components/utilities/table-data/types";
 import { getImageUrl } from "@/services/file-services/file-services";
 import toast from "react-hot-toast";
+import { PlatformData } from "./types";
+import Image from "next/image";
 
 const MasterPlatformPage = () => {
   const queryClient = useQueryClient();
@@ -65,11 +67,11 @@ const MasterPlatformPage = () => {
       setEditingPlatform(null);
     },
     onError: (error) => {
-      console.log("object");
+      console.log(error);
     },
   });
 
-  const handleEdit = (item: any) => {
+  const handleEdit = (item: PlatformData) => {
     setEditingPlatform({
       id: item.id,
       name: item.name,
@@ -137,7 +139,7 @@ const MasterPlatformPage = () => {
       accessor: "icon_url",
       cell: (item) => (
         <>
-          <img
+          <Image
             src={getImageUrl(item.icon_url, "original")}
             alt="Preview"
             className="h-12 w-auto object-contain p-2"
@@ -152,7 +154,7 @@ const MasterPlatformPage = () => {
     {
       header: "Act",
       accessor: "act",
-      cell: (item: any) => (
+      cell: (item: PlatformData) => (
         <div className="flex justify-start gap-2">
           <button
             onClick={() => handleEdit(item)}

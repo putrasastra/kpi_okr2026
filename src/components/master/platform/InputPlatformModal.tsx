@@ -9,8 +9,8 @@ import {
   TextInput,
 } from "flowbite-react";
 import { useRef } from "react";
-import { Formik, Form, Field, ErrorMessage } from "formik";
-import { InputPlatformModalProps } from "./types";
+import { Formik, Form, Field, ErrorMessage, FieldInputProps, FieldProps } from "formik";
+import { InputPlatformModalProps, PlatformFormValues } from "./types";
 import { PlatformSchema } from "./schema";
 // Import komponen ImageDropzone
 import ImageDropzone from "@/components/utilities/image-dropzone/image-dropzone";
@@ -46,7 +46,7 @@ const InputPlatformModal: React.FC<InputPlatformModalProps> = ({
             setSubmitting(false);
           }}
         >
-          {({ isSubmitting, errors, touched }) => (
+          {({ errors, touched }) => (
             <Form id="platform-form" className="space-y-5">
               <div>
                 <Label
@@ -56,7 +56,7 @@ const InputPlatformModal: React.FC<InputPlatformModalProps> = ({
                   Nama Platform
                 </Label>
                 <Field name="name">
-                  {({ field }: any) => (
+                  {({ field }: { field: FieldInputProps<string> }) => (
                     <TextInput
                       id="name"
                       placeholder="Masukkan nama platform"
@@ -84,7 +84,7 @@ const InputPlatformModal: React.FC<InputPlatformModalProps> = ({
                   Kode Warna
                 </Label>
                 <Field name="color_code">
-                  {({ field }: any) => (
+                  {({ field }: { field: FieldInputProps<string> }) => (
                     <TextInput
                       id="color_code"
                       placeholder="contoh: #4267B2"
@@ -114,7 +114,7 @@ const InputPlatformModal: React.FC<InputPlatformModalProps> = ({
                   Icon
                 </Label>
                 <Field name="icon_url">
-                  {({ field, form }: any) => (
+                  {({ field, form }: FieldProps<string, PlatformFormValues>) => (
                     <ImageDropzone 
                       field={field} 
                       form={form} 

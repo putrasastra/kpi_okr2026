@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Alert, Button, Card, Label, Spinner, TextInput } from "flowbite-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";

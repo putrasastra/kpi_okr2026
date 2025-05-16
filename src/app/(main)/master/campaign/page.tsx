@@ -16,6 +16,7 @@ import { Button } from "flowbite-react";
 import { HiOutlinePlusCircle } from "react-icons/hi";
 import { CampaignFormValues } from "@/components/master/campaign/types";
 import toast from "react-hot-toast";
+import { CampaignData } from "./types";
 
 const MasterCampaignPage = () => {
   const queryClient = useQueryClient();
@@ -118,7 +119,7 @@ const MasterCampaignPage = () => {
     {
       header: "Act",
       accessor: "act",
-      cell: (item: any) => (
+      cell: (item: CampaignData) => (
         <div className="flex justify-start gap-2">
           <button
             onClick={() => handleEdit(item.id, item.name)}

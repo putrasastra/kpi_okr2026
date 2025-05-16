@@ -16,7 +16,7 @@ import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 import { FaCalendarAlt } from "react-icons/fa";
 import {
-  BudgetFormValues,
+  DatePickerValues,
   DatePickerProps,
   DateRangeItem,
   RangeData,
@@ -38,7 +38,7 @@ const DatePicker = ({
   const [isOpen, setIsOpen] = useState(false);
   const calendarRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLDivElement>(null);
-  const { values, setFieldValue } = useFormikContext<BudgetFormValues>();
+  const { setFieldValue } = useFormikContext<DatePickerValues>();
   const [range, setRange] = useState<DateRangeItem[]>([
     {
       startDate: initialStartDate || new Date(),
@@ -205,7 +205,7 @@ const DatePicker = ({
       );
       setFieldValue(end_date, formatISODateInLocalTimezone(range[0].endDate));
     }
-  }, [range, setFieldValue]);
+  }, [range, setFieldValue, start_date, end_date]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -225,7 +225,7 @@ const DatePicker = ({
     };
   }, []);
 
-  const handleRangeChange = (item: any) => {
+  const handleRangeChange = (item: { selection: RangeData }) => {
     if (item.selection && item.selection.startDate && item.selection.endDate) {
       setRange([
         {

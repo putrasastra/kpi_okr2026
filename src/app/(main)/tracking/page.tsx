@@ -2,7 +2,7 @@
 
 import BarChart from "@/components/utilities/chart-bar/chart-bar";
 import ProgressBarCustom from "@/components/utilities/progress-bar/progress-bar";
-import { Button, Popover, Select, Spinner } from "flowbite-react";
+import { Button, Popover, Spinner } from "flowbite-react";
 import {
   FaBarsProgress,
   FaCalendarDays,
@@ -11,7 +11,7 @@ import {
   FaFilter,
   FaWindowRestore,
 } from "react-icons/fa6";
-import { PlatformAmount } from "../home/page";
+import { PlatformAmount } from "../home/types";
 import { useQuery } from "@tanstack/react-query";
 import { formatCurrency } from "@/lib/currency-format";
 import { getDataTracking, getTopSpending } from "@/services/tracking/tracking-services";
@@ -26,6 +26,7 @@ import {
 } from "./types";
 import ReactSelect from "@/components/utilities/react-select/react-select";
 import { getAllPlatforms } from "@/services/platform/platform-service";
+import { PlatformData } from "../request/input/types";
 
 const TrackingPage = () => {
   const formatDateString = (date: Date) => {
@@ -69,7 +70,7 @@ const TrackingPage = () => {
       retryDelay: 1000,
     });
 
-  const { data: dataPlatforms, refetch: refetchPlatforms } = useQuery({
+  const { data: dataPlatforms, } = useQuery({
     queryKey: ["platform"],
     queryFn: () => getAllPlatforms(),
     retry: 1,
@@ -150,7 +151,7 @@ const TrackingPage = () => {
                       name="platform_id"
                       placeholder="Pilih platform"
                       options={
-                        dataPlatforms?.data?.map((platform: any) => ({
+                        dataPlatforms?.data?.map((platform: PlatformData) => ({
                           value: platform.id,
                           label: platform.name,
                         })) || []
