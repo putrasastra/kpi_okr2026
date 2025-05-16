@@ -9,10 +9,10 @@ import {
   Radio,
   TextInput,
 } from "flowbite-react";
+import { ErrorMessage, Field, FieldInputProps, Form, Formik } from "formik";
 import { useRef } from "react";
-import { Formik, Form, Field, ErrorMessage, FieldInputProps } from "formik";
-import { InputBudgetModalProps } from "./types";
-import { BudgetSchema } from "./schema";
+import { BudgetSchema } from "../budget/schema";
+import { InputBudgetModalProps } from "../budget/types";
 
 const InputBudgetModal: React.FC<InputBudgetModalProps> = ({
   isOpen,

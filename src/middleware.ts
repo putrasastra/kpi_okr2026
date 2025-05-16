@@ -1,6 +1,5 @@
-import { NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
 const protectedRoutes = ["/home", "/request", "/tracking"];
 const adminOnlyRoutes = ["/master"];
@@ -34,11 +33,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (
-    token &&
-    isAdminOnlyRoute &&
-    !["ROLE_DISTRIBUTOR", "ROLE_PIUTANG"].includes(token.role || "")
-  ) {
+  if (token && isAdminOnlyRoute && !["ROLE_ADMIN"].includes(token.role || "")) {
     return NextResponse.redirect(
       new URL("/home?accessDenied=true", request.url),
     );

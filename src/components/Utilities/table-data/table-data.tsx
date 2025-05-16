@@ -1,8 +1,6 @@
-import React from "react";
 import { Spinner } from "flowbite-react";
+import React from "react";
 import { DataTableProps } from "./types";
-
-
 
 const DataTableComponent: React.FC<DataTableProps> = ({
   data = [],
@@ -58,7 +56,10 @@ const DataTableComponent: React.FC<DataTableProps> = ({
             <tbody className="text-sm font-normal text-gray-500 dark:text-gray-200">
               {data && data.length > 0 ? (
                 data.map((item, rowIndex) => (
-                  <tr key={rowIndex} className="border-b border-gray-100 dark:border-gray-600">
+                  <tr
+                    key={rowIndex}
+                    className="border-b border-gray-100 dark:border-gray-600"
+                  >
                     {/* Add the row number if showNumbering is true */}
                     {showNumbering && (
                       <td className="px-5 py-4 text-start">
@@ -104,7 +105,9 @@ const DataTableComponent: React.FC<DataTableProps> = ({
                     {/* Add the row number if showNumbering is true */}
                     {showNumbering && (
                       <>
-                        <div className="font-medium text-gray-800 dark:text-gray-400">No</div>
+                        <div className="font-medium text-gray-800 dark:text-gray-400">
+                          No
+                        </div>
                         <div className="text-gray-500">
                           {(currentPage - 1) * pageSize + index + 1}
                         </div>
