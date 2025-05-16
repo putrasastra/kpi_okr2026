@@ -1,8 +1,19 @@
 "use client";
 
 import BarChart from "@/components/utilities/chart-bar/chart-bar";
+import DatePicker from "@/components/utilities/date-picker/date-picker";
 import ProgressBarCustom from "@/components/utilities/progress-bar/progress-bar";
+import ReactSelect from "@/components/utilities/react-select/react-select";
+import { formatCurrency } from "@/lib/currency-format";
+import { getAllPlatforms } from "@/services/platform/platform-service";
+import {
+  getDataTracking,
+  getTopSpending,
+} from "@/services/tracking/tracking-services";
+import { useQuery } from "@tanstack/react-query";
 import { Button, Popover, Spinner } from "flowbite-react";
+import { Form, Formik } from "formik";
+import { useMemo, useState } from "react";
 import {
   FaBarsProgress,
   FaCalendarDays,
@@ -12,21 +23,13 @@ import {
   FaWindowRestore,
 } from "react-icons/fa6";
 import { PlatformAmount } from "../home/types";
-import { useQuery } from "@tanstack/react-query";
-import { formatCurrency } from "@/lib/currency-format";
-import { getDataTracking, getTopSpending } from "@/services/tracking/tracking-services";
-import { useMemo, useState } from "react";
-import DatePicker from "@/components/utilities/date-picker/date-picker";
-import { Form, Formik } from "formik";
+import { PlatformData } from "../request/input/types";
 import {
   FilterValues,
   SpendingItem,
   SpendingResponse,
   TrackingResponse,
 } from "./types";
-import ReactSelect from "@/components/utilities/react-select/react-select";
-import { getAllPlatforms } from "@/services/platform/platform-service";
-import { PlatformData } from "../request/input/types";
 
 const TrackingPage = () => {
   const formatDateString = (date: Date) => {
@@ -70,7 +73,7 @@ const TrackingPage = () => {
       retryDelay: 1000,
     });
 
-  const { data: dataPlatforms, } = useQuery({
+  const { data: dataPlatforms } = useQuery({
     queryKey: ["platform"],
     queryFn: () => getAllPlatforms(),
     retry: 1,
