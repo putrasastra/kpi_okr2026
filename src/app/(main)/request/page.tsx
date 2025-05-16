@@ -11,10 +11,10 @@ import {
   updateStatusRequest,
 } from "@/services/request/request-services";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Button, Popover } from "flowbite-react";
+import { Button } from "flowbite-react";
 import { useState } from "react";
 import { FaArrowsRotate, FaTable } from "react-icons/fa6";
-import ApprovalModal from "@/components/request/approval-modal/approval-modal";
+import ApprovalModal from "@/components/request/approval-modal";
 
 export default function RequestPage() {
   const { data: session } = useSession();

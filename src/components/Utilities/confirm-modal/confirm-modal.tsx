@@ -8,7 +8,6 @@ export const ConfirmModal = ({
   show,
   onClose,
   onConfirm,
-  title = "Confirm Action",
   message = "Are you sure you want to delete this item?",
   confirmText = "Yes, I'm sure",
   cancelText = "No, cancel",

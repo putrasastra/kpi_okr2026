@@ -1,4 +1,4 @@
-import { PlatformAmount } from "../home/page";
+import { PlatformAmount } from "../home/types";
 
 export interface FilterValues {
   platform_id: number | null;

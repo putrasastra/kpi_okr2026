@@ -1,24 +1,17 @@
 "use client";
 
 import {
-  Breadcrumb,
-  BreadcrumbItem,
   Button,
   Spinner,
-  TextInput,
 } from "flowbite-react";
-import { HiHome } from "react-icons/hi";
 import {
   FaWallet,
   FaMoneyBillWave,
   FaClock,
-  FaWindowRestore,
   FaTable,
   FaBarsProgress,
 } from "react-icons/fa6";
 import ProgressBarCustom from "@/components/utilities/progress-bar/progress-bar";
-import { useEffect, useState } from "react";
-import { PaginationComponent } from "@/components/utilities/pagination/pagination";
 import { formatCurrency } from "@/lib/currency-format";
 import { useQuery } from "@tanstack/react-query";
 import { getDataDashboard } from "@/services/dashboard/dashboard-services";
@@ -27,36 +20,8 @@ import { Column } from "@/components/utilities/table-data/types";
 import { formatDatePeriode } from "@/lib/date-format";
 import { getDataRequest } from "@/services/request/request-services";
 import Link from "next/link";
+import { DashboardResponse, DashboardData, PlatformAmount } from "./types";
 
-export interface PlatformAmount {
-  platform_name: string;
-  total_amount: number;
-}
-
-interface Request {
-  id: string;
-  title: string;
-  description: string;
-  campaign_start_date: string;
-  campaign_end_date: string;
-  created_by: string;
-  status: string;
-}
-
-interface DashboardData {
-  total_budget: number;
-  total_request_amount: number;
-  total_pending_request_amount: number;
-  remaining_amount: number;
-  platform_amounts: PlatformAmount[];
-  requests?: Request[];
-}
-
-export interface DashboardResponse {
-  status: boolean;
-  message: string;
-  data: DashboardData;
-}
 
 export default function HomePage() {
   const dashboardItemsTemplate = [
@@ -89,8 +54,6 @@ export default function HomePage() {
   const {
     data: dashboardData,
     isPending: isDashboardPending,
-    isError: isDashboardError,
-    refetch: refetchDashboard,
   } = useQuery<DashboardResponse>({
     queryKey: ["dashboard"],
     queryFn: () => getDataDashboard(),

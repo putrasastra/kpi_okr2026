@@ -35,7 +35,7 @@ export default function RootLayout({
       <head>
         <ThemeModeScript />
       </head>
-      <body className={`${roboto.variable}`}>
+      <body className={`${roboto.variable} ${poppins.variable}`}>
         <ThemeProviders>
           <main className="min-h-screen bg-gray-100 transition-colors duration-200 dark:bg-gray-900">
             <TanstackProviders>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Field, Form, Formik, ErrorMessage } from "formik";
+import { Field, Form, Formik, ErrorMessage, FormikHelpers, FieldInputProps } from "formik";
 import { Button, Checkbox, Label, Textarea, TextInput } from "flowbite-react";
 import { useRouter } from "next/navigation";
 import { FaNewspaper, FaRegCircleCheck, FaXmark } from "react-icons/fa6";
@@ -10,7 +10,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getAllPlatforms } from "@/services/platform/platform-service";
 import { createRequest } from "@/services/request/request-services";
 import { BudgetRequestSchema } from "./schema";
-import { BudgetFormValues } from "./types";
+import { BudgetFormValues, CampaignData, PlatformData } from "./types";
 import ReactSelect from "@/components/utilities/react-select/react-select";
 import toast from "react-hot-toast";
 
@@ -38,14 +38,14 @@ export default function InputPage() {
     urgent_flag: false,
   };
 
-  const { data: dataCampaigns, refetch: refetchCampaigns } = useQuery({
+  const { data: dataCampaigns } = useQuery({
     queryKey: ["campaign"],
     queryFn: () => getAllCampaigns(),
     retry: 1,
     retryDelay: 1000,
   });
 
-  const { data: dataPlatforms, refetch: refetchPlatforms } = useQuery({
+  const { data: dataPlatforms } = useQuery({
     queryKey: ["platform"],
     queryFn: () => getAllPlatforms(),
     retry: 1,
@@ -59,7 +59,10 @@ export default function InputPage() {
     },
   });
 
-  const onSubmit = async (values: BudgetFormValues, { setSubmitting }: any) => {
+  const onSubmit = async (
+    values: BudgetFormValues,
+    { setSubmitting }: FormikHelpers<BudgetFormValues>,
+  ) => {
     await toast.promise(createMutation.mutateAsync(values), {
       loading: "Mengirim permintaan...",
       success: "Request budget berhasil disimpan!",
@@ -87,7 +90,7 @@ export default function InputPage() {
         validationSchema={BudgetRequestSchema}
         onSubmit={onSubmit}
       >
-        {({ isSubmitting, errors, touched, setFieldValue }) => (
+        {({ isSubmitting, errors, touched }) => (
           <Form className="grid grid-cols-1 gap-7 md:grid-cols-2">
             <div className="space-y-2">
               <label
@@ -124,7 +127,7 @@ export default function InputPage() {
                 name="campaign_id"
                 placeholder="Pilih campaign"
                 options={
-                  dataCampaigns?.data?.map((campaign: any) => ({
+                  dataCampaigns?.data?.map((campaign: CampaignData) => ({
                     value: campaign.id,
                     label: campaign.name,
                   })) || []
@@ -149,7 +152,7 @@ export default function InputPage() {
                 name="platform_id"
                 placeholder="Pilih platform"
                 options={
-                  dataPlatforms?.data?.map((platform: any) => ({
+                  dataPlatforms?.data?.map((platform: PlatformData) => ({
                     value: platform.id,
                     label: platform.name,
                   })) || []
@@ -170,7 +173,7 @@ export default function InputPage() {
                 Jumlah Budget <span className="text-red-500">*</span>
               </label>
               <Field name="amount">
-                {({ field }: { field: any }) => (
+                {({ field }: { field: FieldInputProps<string> }) => (
                   <TextInput
                     id="amount"
                     type="number"
@@ -241,7 +244,7 @@ export default function InputPage() {
                 Deskripsi
               </label>
               <Field name="description">
-                {({ field }: { field: any }) => (
+                {({ field }: { field: FieldInputProps<string> }) => (
                   <Textarea
                     id="description"
                     placeholder="Masukkan deskripsi / catatan"

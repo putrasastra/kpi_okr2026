@@ -9,7 +9,6 @@ import {
   HiHome,
   HiPaperAirplane,
   HiChartBar,
-  HiDocumentText,
   HiCurrencyDollar,
   HiPlusCircle,
 } from "react-icons/hi";

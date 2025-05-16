@@ -9,7 +9,7 @@ import {
   TextInput,
 } from "flowbite-react";
 import { useRef } from "react";
-import { Formik, Form, Field, ErrorMessage } from "formik";
+import { Formik, Form, Field, ErrorMessage, FieldInputProps } from "formik";
 import { InputCampaignModalProps } from "./types";
 import { CampaignSchema } from "./schema";
 
@@ -51,7 +51,7 @@ const InputCampaignModal: React.FC<InputCampaignModalProps> = ({
             setSubmitting(false);
           }}
         >
-          {({ isSubmitting, errors, touched }) => (
+          {({ errors, touched }) => (
             <Form id="campaign-form" className="space-y-5">
               <div>
                 <Label
@@ -61,7 +61,7 @@ const InputCampaignModal: React.FC<InputCampaignModalProps> = ({
                   Nama Campaign
                 </Label>
                 <Field name="name">
-                  {({ field }: any) => (
+                  {({ field }: { field: FieldInputProps<string> }) => (
                     <TextInput
                       id="name"
                       placeholder="Masukkan nama campaign"

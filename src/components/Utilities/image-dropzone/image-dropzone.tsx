@@ -10,6 +10,8 @@ import {
   getImageUrl,
 } from "@/services/file-services/file-services";
 import { useMutation } from "@tanstack/react-query";
+import { AxiosProgressEvent } from "axios";
+import Image from "next/image";
 
 const ImageDropzone: React.FC<ImageDropzoneProps> = ({
   field,
@@ -29,7 +31,7 @@ const ImageDropzone: React.FC<ImageDropzoneProps> = ({
   const uploadMutation = useMutation({
     mutationFn: (file: File) => {
       return uploadImage(file, {
-        onUploadProgress: (progressEvent: any) => {
+        onUploadProgress: (progressEvent: AxiosProgressEvent) => {
           const percentCompleted = Math.round(
             (progressEvent.loaded * 100) / (progressEvent.total || 100),
           );
@@ -180,7 +182,7 @@ const ImageDropzone: React.FC<ImageDropzoneProps> = ({
       ) : (
         <div className="relative">
           <div className="overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700">
-            <img
+            <Image
               src={getImageUrl(preview, "original")}
               alt="Preview"
               className="mx-auto h-40 w-auto object-contain p-2"

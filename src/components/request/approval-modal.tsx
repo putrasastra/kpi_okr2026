@@ -9,7 +9,7 @@ import {
   Radio,
   Textarea,
 } from "flowbite-react";
-import { Formik, Form, Field, ErrorMessage } from "formik";
+import { Formik, Form, Field, ErrorMessage, FieldInputProps } from "formik";
 import { ApprovalModalProps } from "./types";
 import { ApprovalSchema } from "./schema";
 
@@ -18,8 +18,7 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({
   onClose,
   onSubmit,
   isLoading,
-  itemId,
-  initialValues = { status: "APPROVED", rejection_reason: "" }
+  initialValues = { status: "APPROVED", rejection_reason: "" },
 }) => {
   return (
     <Modal
@@ -46,12 +45,12 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({
           onSubmit={(values, { setSubmitting }) => {
             onSubmit({
               status: values.status as "APPROVED" | "REJECT",
-              rejectionReason: values.rejection_reason
+              rejectionReason: values.rejection_reason,
             });
             setSubmitting(false);
           }}
         >
-          {({ values, isSubmitting }) => (
+          {({ values }) => (
             <Form id="approval-form" className="space-y-5">
               <div className="flex items-center gap-4">
                 <div className="flex items-center">
@@ -91,7 +90,7 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({
                     Alasan Penolakan
                   </Label>
                   <Field name="rejection_reason">
-                    {({ field }: any) => (
+                    {({ field }: { field: FieldInputProps<string> }) => (
                       <Textarea
                         id="rejection_reason"
                         placeholder="Masukkan alasan penolakan"

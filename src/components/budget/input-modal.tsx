@@ -10,7 +10,7 @@ import {
   TextInput,
 } from "flowbite-react";
 import { useRef } from "react";
-import { Formik, Form, Field, ErrorMessage } from "formik";
+import { Formik, Form, Field, ErrorMessage, FieldInputProps } from "formik";
 import { InputBudgetModalProps } from "./types";
 import { BudgetSchema } from "./schema";
 
@@ -50,7 +50,7 @@ const InputBudgetModal: React.FC<InputBudgetModalProps> = ({
             setSubmitting(false);
           }}
         >
-          {({ isSubmitting, errors, touched, values, setFieldValue }) => (
+          {({ errors, touched, values, setFieldValue }) => (
             <Form id="platform-form" className="space-y-5">
               <div>
                 <Label
@@ -60,7 +60,7 @@ const InputBudgetModal: React.FC<InputBudgetModalProps> = ({
                   Nama
                 </Label>
                 <Field name="name">
-                  {({ field }: any) => (
+                  {({ field }: { field: FieldInputProps<string> }) => (
                     <TextInput
                       id="name"
                       placeholder="Masukkan nama budget"
@@ -87,7 +87,7 @@ const InputBudgetModal: React.FC<InputBudgetModalProps> = ({
                   Deskripsi
                 </Label>
                 <Field name="description">
-                  {({ field }: any) => (
+                  {({ field }: { field: FieldInputProps<string> }) => (
                     <TextInput
                       id="description"
                       placeholder="Masukkan deskripsi budget"
@@ -115,7 +115,7 @@ const InputBudgetModal: React.FC<InputBudgetModalProps> = ({
                   Nominal
                 </Label>
                 <Field name="total_amount">
-                  {({ field }: any) => (
+                  {({ field }: { field: FieldInputProps<number> }) => (
                     <TextInput
                       type="number"
                       id="total_amount"

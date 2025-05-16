@@ -1,4 +1,4 @@
-export interface BudgetFormValues {
+export interface DatePickerValues {
   start_date: string;
   end_date: string;
   [key: string]: any;
