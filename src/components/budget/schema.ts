@@ -9,6 +9,9 @@ export const BudgetSchema = Yup.object().shape({
     .min(3, "Deskripsi minimal 3 karakter")
     .max(50, "Deskripsi tidak boleh lebih dari 50 karakter")
     .required("Deskripsi tidak boleh kosong"),
-  total_amount: Yup.number().required("Nominal tidak boleh kosong"),
+  total_amount: Yup.number()
+    .required("Nominal tidak boleh kosong")
+    .min(10000, "Budget minimal Rp 10.000")
+    .typeError("Budget harus berupa angka"),
   is_active: Yup.boolean().required("Pilihan tidak boleh kosong"),
 });

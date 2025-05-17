@@ -13,6 +13,7 @@ import { ErrorMessage, Field, FieldInputProps, Form, Formik } from "formik";
 import { useRef } from "react";
 import { BudgetSchema } from "../budget/schema";
 import { InputBudgetModalProps } from "../budget/types";
+import CurrencyInput from "../utilities/currency-input/currency-input";
 
 const InputBudgetModal: React.FC<InputBudgetModalProps> = ({
   isOpen,
@@ -114,22 +115,11 @@ const InputBudgetModal: React.FC<InputBudgetModalProps> = ({
                 >
                   Nominal
                 </Label>
-                <Field name="total_amount">
-                  {({ field }: { field: FieldInputProps<number> }) => (
-                    <TextInput
-                      type="number"
-                      id="total_amount"
-                      placeholder="Masukkan nama budget"
-                      className="w-full transition-all duration-200 focus:ring-2 focus:ring-blue-300"
-                      {...field}
-                      color={
-                        errors.total_amount && touched.total_amount
-                          ? "failure"
-                          : undefined
-                      }
-                    />
-                  )}
-                </Field>
+                <CurrencyInput
+                  id="total_amount"
+                  name="total_amount"
+                  placeholder="Rp 0"
+                />
                 <ErrorMessage
                   name="total_amount"
                   component="div"
