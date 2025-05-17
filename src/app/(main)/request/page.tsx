@@ -18,7 +18,9 @@ import { format } from "date-fns";
 import { Button, Label, Select } from "flowbite-react";
 import { Form, Formik } from "formik";
 import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { FaPencilAlt } from "react-icons/fa";
 import { FaArrowsRotate, FaFilter, FaTable } from "react-icons/fa6";
 
 interface RequestData {
@@ -40,6 +42,7 @@ interface FilterValues {
 export default function RequestPage() {
   const { data: session } = useSession();
   const queryClient = useQueryClient();
+  const router = useRouter();
 
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -69,6 +72,7 @@ export default function RequestPage() {
   };
 
   const isAdvertiser = session?.user?.role === "ROLE_ADVERTISER";
+  const isAdmin = session?.user?.role === "ROLE_ADMIN";
 
   const onPageChange = (page: number) => setCurrentPage(page);
   const onPageSizeChange = (size: number) => {
@@ -151,7 +155,7 @@ export default function RequestPage() {
     setCurrentPage(1);
   };
 
-  const baseColumns: Column[] = [
+  const columns: Column[] = [
     {
       header: "Platform",
       accessor: "platform_name",
@@ -228,31 +232,43 @@ export default function RequestPage() {
         );
       },
     },
-  ];
+    {
+      header: "Act",
+      accessor: "action",
+      cell: (item) => {
+        const openStatusModal = (id: number) => {
+          setSelectedItemId(id);
+          setShowModal(true);
+        };
 
-  const actionColumn: Column = {
-    header: "Act",
-    accessor: "action",
-    cell: (item) => {
-      const openStatusModal = (id: number) => {
-        setSelectedItemId(id);
-        setShowModal(true);
-      };
+        return (
+          <div className="flex justify-start gap-2">
+            {(isAdmin || !isAdvertiser) && (
+              <button
+                onClick={() => openStatusModal(item.id)}
+                disabled={item.status !== "PENDING"}
+                className="cursor-pointer rounded disabled:opacity-50 disabled:cursor-default bg-green-50 p-1.5 text-green-500 transition-colors hover:bg-green-100 dark:bg-gray-700 dark:hover:bg-gray-600"
+                title="Edit"
+              >
+                <FaArrowsRotate className="h-3.5 w-3.5" />
+              </button>
+            )}
 
-      return (
-        <Button
-          size="xs"
-          disabled={item.status !== "PENDING"}
-          onClick={() => openStatusModal(item.id)}
-          className="bg-primary-500 hover:bg-primary-600 cursor-pointer text-white dark:bg-gray-500 dark:hover:bg-gray-600"
-        >
-          <FaArrowsRotate className="h-3.5 w-3.5" />
-        </Button>
-      );
+            {(isAdmin || isAdvertiser) && (
+              <button
+                onClick={() => router.push(`/request/input?id=${item.id}`)}
+                disabled={item.status !== "PENDING"}
+                className="cursor-pointer rounded disabled:opacity-50 disabled:cursor-default bg-blue-50 p-1.5 text-blue-500 transition-colors hover:bg-blue-100 dark:bg-gray-700 dark:hover:bg-gray-600"
+                title="Edit"
+              >
+                <FaPencilAlt size={14} />
+              </button>
+            )}
+          </div>
+        );
+      },
     },
-  };
-
-  const columns = !isAdvertiser ? [...baseColumns, actionColumn] : baseColumns;
+  ];
 
   const { data: dataPlatforms } = useQuery({
     queryKey: ["platform"],

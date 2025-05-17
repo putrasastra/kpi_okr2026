@@ -198,7 +198,14 @@ const DatePicker = ({
     },
   ];
 
+  const initialRenderRef = useRef(true);
+
   useEffect(() => {
+    if (initialRenderRef.current) {
+      initialRenderRef.current = false;
+      return;
+    }
+
     if (range[0] && range[0].startDate && range[0].endDate) {
       setFieldValue(
         start_date,
@@ -225,6 +232,31 @@ const DatePicker = ({
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
+
+  useEffect(() => {
+    if (initialStartDate && initialEndDate) {
+      const currentStartDate = range[0]?.startDate;
+      const currentEndDate = range[0]?.endDate;
+
+      const newStartDate = new Date(initialStartDate);
+      const newEndDate = new Date(initialEndDate);
+
+      if (
+        !currentStartDate ||
+        !currentEndDate ||
+        !isSameDay(currentStartDate, newStartDate) ||
+        !isSameDay(currentEndDate, newEndDate)
+      ) {
+        setRange([
+          {
+            startDate: newStartDate,
+            endDate: newEndDate,
+            key: "selection",
+          },
+        ]);
+      }
+    }
+  }, [initialStartDate, initialEndDate]);
 
   const handleRangeChange = (item: { selection: RangeData }) => {
     if (item.selection && item.selection.startDate && item.selection.endDate) {
