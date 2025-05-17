@@ -1,9 +1,9 @@
 "use client";
 
-import { useSession } from "next-auth/react";
+import ApprovalModal from "@/components/request/approval-modal";
+import { PaginationComponent } from "@/components/utilities/pagination/pagination";
 import DataTableComponent from "@/components/utilities/table-data/table-data";
 import { Column } from "@/components/utilities/table-data/types";
-import { PaginationComponent } from "@/components/utilities/pagination/pagination";
 import { formatCurrency } from "@/lib/currency-format";
 import { formatDatePeriode } from "@/lib/date-format";
 import {
@@ -12,9 +12,9 @@ import {
 } from "@/services/request/request-services";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "flowbite-react";
+import { useSession } from "next-auth/react";
 import { useState } from "react";
 import { FaArrowsRotate, FaTable } from "react-icons/fa6";
-import ApprovalModal from "@/components/request/approval-modal";
 
 export default function RequestPage() {
   const { data: session } = useSession();
@@ -89,6 +89,11 @@ export default function RequestPage() {
       header: "Nominal",
       accessor: "amount",
       cell: (item) => formatCurrency(item.amount),
+    },
+    {
+      header: "Reject Reason",
+      accessor: "rejection_reason",
+      cell: (item) => item.rejection_reason || "-",
     },
     {
       header: "Dibuat Oleh",
