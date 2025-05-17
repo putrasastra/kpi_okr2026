@@ -11,20 +11,21 @@ import {
   NavbarCollapse,
   NavbarToggle,
 } from "flowbite-react";
-import { usePathname } from "next/navigation";
+import { signOut, useSession } from "next-auth/react";
+import { useTheme } from "next-themes";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  HiOutlineHome,
-  HiOutlinePaperAirplane,
+  HiMoon,
+  HiOutlineBriefcase,
   HiOutlineChartBar,
   HiOutlineCog,
+  HiOutlineHome,
   HiOutlineLogout,
-  HiOutlineBriefcase,
+  HiOutlinePaperAirplane,
+  HiSun,
 } from "react-icons/hi";
-import { HiSun, HiMoon } from "react-icons/hi";
-import { useSession, signOut } from "next-auth/react";
-import { useTheme } from "next-themes";
 
 export function NavbarComponent() {
   const pathname = usePathname();
@@ -89,30 +90,32 @@ export function NavbarComponent() {
           }
         >
           <DropdownHeader>
-            <div className="flex items-center space-x-3">
-              <Avatar
-                alt={session?.user?.name || "User"}
-                img={
-                  session?.user?.image ||
-                  `https://ui-avatars.com/api/?name=${session?.user?.name}`
-                }
-                size="sm"
-                rounded
-              />
-              <div className="space-y-0.5 text-left">
-                <p className="text-sm font-medium text-gray-900 dark:text-white">
-                  {session?.user?.name || "Loading..."}
-                </p>
-                <p className="max-w-[150px] truncate text-xs font-normal text-gray-500 dark:text-gray-400">
-                  {session?.user?.email || "User"}
-                </p>
-              </div>
-            </div>
+            <div>
+              <div className="flex items-start space-x-3">
+                <Avatar
+                  alt={session?.user?.name || "User"}
+                  img={
+                    session?.user?.image ||
+                    `https://ui-avatars.com/api/?name=${session?.user?.name}`
+                  }
+                  size="sm"
+                  rounded
+                />
+                <div className="space-y-0.5 text-left">
+                  <p className="text-sm font-medium text-gray-900 dark:text-white">
+                    {session?.user?.name || "Loading..."}
+                  </p>
+                  <p className="max-w-[150px] truncate text-xs font-normal text-gray-500 dark:text-gray-400">
+                    {session?.user?.email || "User"}
+                  </p>
 
-            <div className="mt-2 flex justify-center">
-              <span className="text-primary-800 dark:bg-primary-500 mt-1 inline-flex items-center rounded-full bg-blue-100 px-2.5 py-1 text-xs font-medium dark:text-white">
-                {session?.user?.role}
-              </span>
+                  <div>
+                    <span className="text-primary-800 dark:bg-primary-500 mt-1 inline-flex items-center rounded-full bg-blue-100 px-2.5 py-1 text-xs font-medium dark:text-white">
+                      {session?.user?.role}
+                    </span>
+                  </div>
+                </div>
+              </div>
             </div>
           </DropdownHeader>
 
@@ -126,7 +129,7 @@ export function NavbarComponent() {
             Logout
           </DropdownItem>
         </Dropdown>
-        <NavbarToggle className="text-white hover:bg-blue-900" />
+        <NavbarToggle className="ml-5 text-white hover:bg-blue-900" />
       </div>
       <NavbarCollapse>
         <Link
