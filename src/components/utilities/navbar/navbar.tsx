@@ -13,6 +13,7 @@ import {
 } from "flowbite-react";
 import { signOut, useSession } from "next-auth/react";
 import { useTheme } from "next-themes";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -58,9 +59,13 @@ export function NavbarComponent() {
       className="max-w-9xl font-poppins sticky top-0 z-50 mx-auto bg-transparent text-white dark:bg-transparent"
     >
       <NavbarBrand href="/home">
-        <span className="self-center text-xl font-semibold whitespace-nowrap text-white">
-          Ads Budget
-        </span>
+        <Image
+          src="/logo.png"
+          alt="logo"
+          width={100}
+          height={100}
+          className="mx-auto"
+        />
       </NavbarBrand>
       <div className="flex md:order-2">
         {/* Dark Mode Toggle */}

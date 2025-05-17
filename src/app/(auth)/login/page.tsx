@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
 import { Alert, Button, Card, Label, Spinner, TextInput } from "flowbite-react";
+import { signIn } from "next-auth/react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { HiInformationCircle } from "react-icons/hi";
-import { signIn } from "next-auth/react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -46,17 +47,21 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex h-screen w-screen items-center justify-center bg-gray-100 transition-colors duration-200 dark:bg-gray-900">
+    <div className="flex h-screen w-screen items-center justify-center bg-gray-100 px-5 transition-colors duration-200 dark:bg-gray-900">
       <Card className="w-sm">
-        <h1 className="text-xl font-bold text-primary-500 dark:text-white">
-          Ads Budget
-        </h1>
-        <h1 className="font-poppins text-2xl font-bold dark:text-white">
+        <Image
+          src="/favicon.png"
+          alt="logo"
+          width={80}
+          height={80}
+          className="mx-auto mb-4 rounded-xl"
+        />
+        <h1 className="font-poppins text-center text-2xl font-bold dark:text-white">
           Welcome Back
         </h1>
-        <h2 className="text-gray-400">
+        <h2 className="text-center text-gray-400">
           Gunakan akun sellin untuk login. Belum memiliki akun?{" "}
-          <span className="font-medium text-primary-500 dark:text-white">
+          <span className="text-primary-500 font-medium dark:text-white">
             <Link href="register">Contact Admin</Link>
           </span>
         </h2>
@@ -100,7 +105,7 @@ export default function LoginPage() {
           </div>
           <Button
             type="submit"
-            className="mt-4 cursor-pointer bg-primary-500 hover:bg-primary-600"
+            className="bg-primary-500 hover:bg-primary-600 mt-4 cursor-pointer"
             disabled={loading}
           >
             {loading ? (
