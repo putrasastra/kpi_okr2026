@@ -33,10 +33,43 @@ export const getDataRequest = async (data: RequestData) => {
   }
 };
 
+export const getDataRequestById = async (id: number) => {
+  try {
+    const response = await axiosInstance.get(
+      `${API_URLS.BASE_URL}/secure/v1/request_budget/get-by-id/${id}`,
+    );
+    return response.data;
+  } catch (error: any) {
+    if (error.response?.data) {
+      throw new Error(
+        error.response.data.error?.message || "Terjadi kesalahan",
+      );
+    }
+    throw error;
+  }
+};
+
 export const createRequest = async (data: CreateBudgetRequest) => {
   try {
     const response = await axiosInstance.post(
       `${API_URLS.BASE_URL}/secure/v1/request_budget/create`,
+      data,
+    );
+    return response.data;
+  } catch (error: any) {
+    if (error.response?.data) {
+      throw new Error(
+        error.response.data.error?.message || "Terjadi kesalahan",
+      );
+    }
+    throw error;
+  }
+};
+
+export const updateRequest = async (id: number, data: CreateBudgetRequest) => {
+  try {
+    const response = await axiosInstance.put(
+      `${API_URLS.BASE_URL}/secure/v1/request_budget/${id}`,
       data,
     );
     return response.data;

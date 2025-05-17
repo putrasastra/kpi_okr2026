@@ -46,6 +46,7 @@ const DatePicker = ({
       key: "selection",
     },
   ]);
+  const [clickCount, setClickCount] = useState(0);
   const staticRanges = [
     {
       label: "Hari Ini",
@@ -197,7 +198,14 @@ const DatePicker = ({
     },
   ];
 
+  const initialRenderRef = useRef(true);
+
   useEffect(() => {
+    if (initialRenderRef.current) {
+      initialRenderRef.current = false;
+      return;
+    }
+
     if (range[0] && range[0].startDate && range[0].endDate) {
       setFieldValue(
         start_date,
@@ -225,6 +233,31 @@ const DatePicker = ({
     };
   }, []);
 
+  useEffect(() => {
+    if (initialStartDate && initialEndDate) {
+      const currentStartDate = range[0]?.startDate;
+      const currentEndDate = range[0]?.endDate;
+
+      const newStartDate = new Date(initialStartDate);
+      const newEndDate = new Date(initialEndDate);
+
+      if (
+        !currentStartDate ||
+        !currentEndDate ||
+        !isSameDay(currentStartDate, newStartDate) ||
+        !isSameDay(currentEndDate, newEndDate)
+      ) {
+        setRange([
+          {
+            startDate: newStartDate,
+            endDate: newEndDate,
+            key: "selection",
+          },
+        ]);
+      }
+    }
+  }, [initialStartDate, initialEndDate]);
+
   const handleRangeChange = (item: { selection: RangeData }) => {
     if (item.selection && item.selection.startDate && item.selection.endDate) {
       setRange([
@@ -234,6 +267,24 @@ const DatePicker = ({
           key: "selection",
         },
       ]);
+
+      const newClickCount = clickCount + 1;
+      setClickCount(newClickCount);
+
+      if (
+        newClickCount >= 2 ||
+        staticRanges.some((range) =>
+          range.isSelected({
+            startDate: item.selection.startDate,
+            endDate: item.selection.endDate,
+          }),
+        )
+      ) {
+        setTimeout(() => {
+          setIsOpen(false);
+          setClickCount(0);
+        }, 100);
+      }
     }
   };
 
@@ -251,7 +302,12 @@ const DatePicker = ({
       <div
         ref={inputRef}
         className="flex h-11 cursor-pointer items-center justify-between rounded-lg border border-gray-300 bg-white px-4 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:hover:bg-gray-700"
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => {
+          if (!isOpen) {
+            setClickCount(0);
+          }
+          setIsOpen(!isOpen);
+        }}
       >
         <span
           className={`${!displayValue.includes("Pilih") ? "text-gray-900 dark:text-gray-100" : "text-gray-500 dark:text-gray-100"}`}
