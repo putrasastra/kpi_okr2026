@@ -1,25 +1,23 @@
 "use client";
 
+import InputPlatformModal from "@/components/master/platform/InputPlatformModal";
+import { PlatformFormValues } from "@/components/master/platform/types";
+import ConfirmationModal from "@/components/utilities/confirm-modal/confirm-modal";
 import DataTableComponent from "@/components/utilities/table-data/table-data";
+import { Column } from "@/components/utilities/table-data/types";
 import {
-  getAllPlatforms,
-  deletePlatforms,
   createPlatforms,
+  deletePlatforms,
+  getAllPlatforms,
   updatePlatforms,
 } from "@/services/platform/platform-service";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import { FaTable, FaPencilAlt, FaTrashAlt } from "react-icons/fa";
-import ConfirmationModal from "@/components/utilities/confirm-modal/confirm-modal";
-import InputPlatformModal from "@/components/master/platform/InputPlatformModal";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "flowbite-react";
-import { HiOutlinePlusCircle } from "react-icons/hi";
-import { PlatformFormValues } from "@/components/master/platform/types";
-import { Column } from "@/components/utilities/table-data/types";
-import { getImageUrl } from "@/services/file-services/file-services";
+import { useState } from "react";
 import toast from "react-hot-toast";
+import { FaPencilAlt, FaTable, FaTrashAlt } from "react-icons/fa";
+import { HiOutlinePlusCircle } from "react-icons/hi";
 import { PlatformData } from "./types";
-import Image from "next/image";
 
 const MasterPlatformPage = () => {
   const queryClient = useQueryClient();
@@ -30,8 +28,7 @@ const MasterPlatformPage = () => {
   const [editingPlatform, setEditingPlatform] = useState<{
     id: number;
     name: string;
-    icon_url: string;
-    color_code: string;
+    expense_tag_id: number | null;
   } | null>(null);
 
   const { data, refetch, isPending, isError } = useQuery({
@@ -75,8 +72,7 @@ const MasterPlatformPage = () => {
     setEditingPlatform({
       id: item.id,
       name: item.name,
-      icon_url: item.icon_url || "",
-      color_code: item.color_code || "",
+      expense_tag_id: item.expense_tag_id || null,
     });
     setIsModalOpen(true);
   };
@@ -99,8 +95,7 @@ const MasterPlatformPage = () => {
   const handleOpenModal = (platform?: {
     id: number;
     name: string;
-    icon_url: string;
-    color_code: string;
+    expense_tag_id: number | null;
   }) => {
     if (platform) {
       setEditingPlatform(platform);
@@ -135,23 +130,8 @@ const MasterPlatformPage = () => {
       accessor: "name",
     },
     {
-      header: "Icon URL",
-      accessor: "icon_url",
-      cell: (item) => (
-        <>
-          <Image
-            src={getImageUrl(item.icon_url, "original")}
-            alt="Preview"
-            className="h-12 w-auto object-contain p-2"
-            width={100}
-            height={100}
-          />
-        </>
-      ),
-    },
-    {
-      header: "Kode Warna",
-      accessor: "color_code",
+      header: "Expense Type (sellin)",
+      accessor: "expense_name",
     },
     {
       header: "Act",
@@ -222,8 +202,7 @@ const MasterPlatformPage = () => {
           editingPlatform
             ? {
                 name: editingPlatform.name,
-                icon_url: editingPlatform.icon_url,
-                color_code: editingPlatform.color_code,
+                expense_tag_id: editingPlatform.expense_tag_id,
               }
             : undefined
         }

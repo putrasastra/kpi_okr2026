@@ -1,7 +1,10 @@
-export 
-interface RequestData {
+export interface RequestData {
   page: number;
   page_size: number;
+  start_date?: string;
+  end_date?: string;
+  status?: string;
+  platform?: string;
 }
 
 export interface CreateBudgetRequest {

@@ -8,6 +8,5 @@ export interface InputPlatformModalProps {
 
 export interface PlatformFormValues {
   name: string;
-  icon_url?: string;
-  color_code?: string;
+  expense_tag_id?: number | null;
 }

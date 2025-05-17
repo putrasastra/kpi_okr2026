@@ -1,27 +1,23 @@
 "use client";
 
-import {
-  Button,
-  Spinner,
-} from "flowbite-react";
-import {
-  FaWallet,
-  FaMoneyBillWave,
-  FaClock,
-  FaTable,
-  FaBarsProgress,
-} from "react-icons/fa6";
 import ProgressBarCustom from "@/components/utilities/progress-bar/progress-bar";
-import { formatCurrency } from "@/lib/currency-format";
-import { useQuery } from "@tanstack/react-query";
-import { getDataDashboard } from "@/services/dashboard/dashboard-services";
 import DataTableComponent from "@/components/utilities/table-data/table-data";
 import { Column } from "@/components/utilities/table-data/types";
+import { formatCurrency } from "@/lib/currency-format";
 import { formatDatePeriode } from "@/lib/date-format";
+import { getDataDashboard } from "@/services/dashboard/dashboard-services";
 import { getDataRequest } from "@/services/request/request-services";
+import { useQuery } from "@tanstack/react-query";
+import { Button, Spinner } from "flowbite-react";
 import Link from "next/link";
-import { DashboardResponse, DashboardData, PlatformAmount } from "./types";
-
+import {
+  FaBarsProgress,
+  FaClock,
+  FaMoneyBillWave,
+  FaTable,
+  FaWallet,
+} from "react-icons/fa6";
+import { DashboardData, DashboardResponse, PlatformAmount } from "./types";
 
 export default function HomePage() {
   const dashboardItemsTemplate = [
@@ -51,15 +47,13 @@ export default function HomePage() {
     },
   ];
 
-  const {
-    data: dashboardData,
-    isPending: isDashboardPending,
-  } = useQuery<DashboardResponse>({
-    queryKey: ["dashboard"],
-    queryFn: () => getDataDashboard(),
-    retry: 1,
-    retryDelay: 1000,
-  });
+  const { data: dashboardData, isPending: isDashboardPending } =
+    useQuery<DashboardResponse>({
+      queryKey: ["dashboard"],
+      queryFn: () => getDataDashboard(),
+      retry: 1,
+      retryDelay: 1000,
+    });
 
   const {
     data: requestData,
@@ -165,7 +159,11 @@ export default function HomePage() {
                 {item.title}
               </h1>
               <h1 className={`text-2xl font-bold ${item.textColor}`}>
-                {formatCurrency(item.value)}
+                {item.id === "total_pending_request_amount" ? (
+                  <>{item.value} Request</>
+                ) : (
+                  formatCurrency(item.value)
+                )}
               </h1>
             </div>
             {item.icon}

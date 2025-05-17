@@ -11,27 +11,29 @@ import {
   NavbarCollapse,
   NavbarToggle,
 } from "flowbite-react";
-import { usePathname } from "next/navigation";
+import { signOut, useSession } from "next-auth/react";
+import { useTheme } from "next-themes";
+import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  HiOutlineHome,
-  HiOutlinePaperAirplane,
+  HiMoon,
+  HiOutlineBriefcase,
   HiOutlineChartBar,
   HiOutlineCog,
+  HiOutlineHome,
   HiOutlineLogout,
-  HiOutlineBriefcase,
+  HiOutlinePaperAirplane,
+  HiSun,
 } from "react-icons/hi";
-import { HiSun, HiMoon } from "react-icons/hi";
-import { useSession, signOut } from "next-auth/react";
-import { useTheme } from "next-themes";
 
 export function NavbarComponent() {
   const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
   const { theme, setTheme } = useTheme();
   const { data: session } = useSession();
-  const isAdvertiser = session?.user?.role === "ROLE_ADVERTISER";
+  const isAdmin = session?.user?.role === "ROLE_ADMIN";
 
   const [masterMenuOpen, setMasterMenuOpen] = useState(false);
 
@@ -57,9 +59,14 @@ export function NavbarComponent() {
       className="max-w-9xl font-poppins sticky top-0 z-50 mx-auto bg-transparent text-white dark:bg-transparent"
     >
       <NavbarBrand href="/home">
-        <span className="self-center text-xl font-semibold whitespace-nowrap text-white">
-          Ads Budget
-        </span>
+        <Image
+          src="/logo.png"
+          alt="logo"
+          width={40}
+          height={40}
+          className="h-auto w-16 md:w-20 lg:w-24"
+          priority
+        />
       </NavbarBrand>
       <div className="flex md:order-2">
         {/* Dark Mode Toggle */}
@@ -89,30 +96,32 @@ export function NavbarComponent() {
           }
         >
           <DropdownHeader>
-            <div className="flex items-center space-x-3">
-              <Avatar
-                alt={session?.user?.name || "User"}
-                img={
-                  session?.user?.image ||
-                  `https://ui-avatars.com/api/?name=${session?.user?.name}`
-                }
-                size="sm"
-                rounded
-              />
-              <div className="space-y-0.5 text-left">
-                <p className="text-sm font-medium text-gray-900 dark:text-white">
-                  {session?.user?.name || "Loading..."}
-                </p>
-                <p className="max-w-[150px] truncate text-xs font-normal text-gray-500 dark:text-gray-400">
-                  {session?.user?.email || "User"}
-                </p>
-              </div>
-            </div>
+            <div>
+              <div className="flex items-start space-x-3">
+                <Avatar
+                  alt={session?.user?.name || "User"}
+                  img={
+                    session?.user?.image ||
+                    `https://ui-avatars.com/api/?name=${session?.user?.name}`
+                  }
+                  size="sm"
+                  rounded
+                />
+                <div className="space-y-0.5 text-left">
+                  <p className="text-sm font-medium text-gray-900 dark:text-white">
+                    {session?.user?.name || "Loading..."}
+                  </p>
+                  <p className="max-w-[150px] truncate text-xs font-normal text-gray-500 dark:text-gray-400">
+                    {session?.user?.email || "User"}
+                  </p>
 
-            <div className="mt-2 flex justify-center">
-              <span className="text-primary-800 dark:bg-primary-500 mt-1 inline-flex items-center rounded-full bg-blue-100 px-2.5 py-1 text-xs font-medium dark:text-white">
-                {session?.user?.role}
-              </span>
+                  <div>
+                    <span className="text-primary-800 dark:bg-primary-500 mt-1 inline-flex items-center rounded-full bg-blue-100 px-2.5 py-1 text-xs font-medium dark:text-white">
+                      {session?.user?.role}
+                    </span>
+                  </div>
+                </div>
+              </div>
             </div>
           </DropdownHeader>
 
@@ -126,7 +135,7 @@ export function NavbarComponent() {
             Logout
           </DropdownItem>
         </Dropdown>
-        <NavbarToggle className="text-white hover:bg-blue-900" />
+        <NavbarToggle className="ml-5 text-white hover:bg-blue-900" />
       </div>
       <NavbarCollapse>
         <Link
@@ -172,7 +181,7 @@ export function NavbarComponent() {
           )}
         </Link>
 
-        {!isAdvertiser && (
+        {isAdmin && (
           <Link
             href="/budget"
             className={`relative flex items-center gap-2 px-2 py-3 ${
@@ -189,7 +198,7 @@ export function NavbarComponent() {
           </Link>
         )}
 
-        {!isAdvertiser && (
+        {isAdmin && (
           <div
             className="relative"
             onMouseEnter={() =>
