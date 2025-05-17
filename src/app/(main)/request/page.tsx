@@ -70,6 +70,18 @@ export default function RequestPage() {
     {
       header: "Platform",
       accessor: "platform_name",
+      cell: (item) => (
+        <div className="flex flex-col items-start gap-2">
+          {item.expense_number ? (
+            <>
+              <p className="text-primary-500">{item.expense_number}</p>
+              <p className="text-gray-500">{item.platform_name || "-"}</p>
+            </>
+          ) : (
+            <p className="text-gray-500">{item.platform_name || "-"}</p>
+          )}
+        </div>
+      ),
     },
     {
       header: "Tujuan",
