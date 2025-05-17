@@ -14,16 +14,47 @@ export function PaginationComponent({
 }: PaginationProps) {
   const getPageNumbers = () => {
     const pageNumbers = [];
+    const maxVisiblePages = 5;
 
-    let startPage = Math.max(1, currentPage - 2);
-    const endPage = Math.min(totalPages, startPage + 4);
+    if (totalPages <= maxVisiblePages) {
+      // If total pages is less than or equal to 5, show all pages
+      for (let i = 1; i <= totalPages; i++) {
+        pageNumbers.push(i);
+      }
+    } else {
+      // Always show first page
+      pageNumbers.push(1);
 
-    if (endPage - startPage < 4) {
-      startPage = Math.max(1, endPage - 4);
-    }
+      // Calculate the range of pages to show around current page
+      let startPage = Math.max(2, currentPage - 1);
+      let endPage = Math.min(totalPages - 1, currentPage + 1);
 
-    for (let i = startPage; i <= endPage; i++) {
-      pageNumbers.push(i);
+      // Adjust if we're near the start
+      if (currentPage <= 3) {
+        endPage = 4;
+      }
+      // Adjust if we're near the end
+      if (currentPage >= totalPages - 2) {
+        startPage = totalPages - 3;
+      }
+
+      // Add ellipsis after first page if needed
+      if (startPage > 2) {
+        pageNumbers.push("...");
+      }
+
+      // Add middle pages
+      for (let i = startPage; i <= endPage; i++) {
+        pageNumbers.push(i);
+      }
+
+      // Add ellipsis before last page if needed
+      if (endPage < totalPages - 1) {
+        pageNumbers.push("...");
+      }
+
+      // Always show last page
+      pageNumbers.push(totalPages);
     }
 
     return pageNumbers;
@@ -62,22 +93,31 @@ export function PaginationComponent({
             disabled={currentPage === 1}
             className="cursor-pointer rounded-l-md border border-gray-200 bg-white px-3 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-gray-700 dark:text-gray-300"
           >
-            <HiChevronLeft className="h-5 w-5 text-primary-500 dark:text-gray-300 dark:hover:text-gray-500" />
+            <HiChevronLeft className="text-primary-500 h-5 w-5 dark:text-gray-300 dark:hover:text-gray-500" />
           </button>
 
-          {getPageNumbers().map((page) => (
-            <button
-              key={page}
-              onClick={() => onPageChange(page)}
-              className={`cursor-pointer px-3 ${
-                currentPage === page
-                  ? "border border-l-0 border-primary-500 bg-primary-500 font-medium text-white shadow-md dark:border-gray-300 dark:bg-gray-400 dark:text-gray-300 dark:hover:text-gray-500"
-                  : "border border-l-0 border-gray-200 bg-white text-primary-500 hover:bg-gray-100 dark:bg-gray-700 dark:text-gray-300 dark:hover:text-gray-500"
-              }`}
-            >
-              {page}
-            </button>
-          ))}
+          {getPageNumbers().map((page, index) =>
+            page === "..." ? (
+              <span
+                key={`ellipsis-${currentPage}-${index}`}
+                className="border border-l-0 border-gray-200 bg-white px-3 py-1.5 text-gray-500 dark:bg-gray-700 dark:text-gray-300"
+              >
+                ...
+              </span>
+            ) : (
+              <button
+                key={`page-${page}`}
+                onClick={() => onPageChange(page as number)}
+                className={`cursor-pointer px-3 py-1.5 ${
+                  currentPage === page
+                    ? "border-primary-500 bg-primary-500 border border-l-0 font-medium text-white shadow-md dark:border-gray-300 dark:bg-gray-400 dark:text-gray-300 dark:hover:text-gray-500"
+                    : "text-primary-500 border border-l-0 border-gray-200 bg-white hover:bg-gray-100 dark:bg-gray-700 dark:text-gray-300 dark:hover:text-gray-500"
+                }`}
+              >
+                {page}
+              </button>
+            ),
+          )}
 
           <button
             onClick={() =>
@@ -86,7 +126,7 @@ export function PaginationComponent({
             disabled={currentPage === totalPages}
             className="cursor-pointer rounded-r-md border border-l-0 border-gray-200 bg-white px-3 py-1.5 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-gray-700 dark:text-gray-300"
           >
-            <HiChevronRight className="h-5 w-5 text-primary-500 dark:text-gray-300 dark:hover:text-gray-500" />
+            <HiChevronRight className="text-primary-500 h-5 w-5 dark:text-gray-300 dark:hover:text-gray-500" />
           </button>
         </div>
       </div>
