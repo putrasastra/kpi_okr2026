@@ -33,7 +33,7 @@ export function NavbarComponent() {
   const [mounted, setMounted] = useState(false);
   const { theme, setTheme } = useTheme();
   const { data: session } = useSession();
-  const isAdvertiser = session?.user?.role === "ROLE_ADVERTISER";
+  const isAdmin = session?.user?.role === "ROLE_ADMIN";
 
   const [masterMenuOpen, setMasterMenuOpen] = useState(false);
 
@@ -181,7 +181,7 @@ export function NavbarComponent() {
           )}
         </Link>
 
-        {!isAdvertiser && (
+        {isAdmin && (
           <Link
             href="/budget"
             className={`relative flex items-center gap-2 px-2 py-3 ${
@@ -198,7 +198,7 @@ export function NavbarComponent() {
           </Link>
         )}
 
-        {!isAdvertiser && (
+        {isAdmin && (
           <div
             className="relative"
             onMouseEnter={() =>
