@@ -62,9 +62,10 @@ export function NavbarComponent() {
         <Image
           src="/logo.png"
           alt="logo"
-          width={100}
-          height={100}
-          className="mx-auto"
+          width={40}
+          height={40}
+          className="h-auto w-16 md:w-20 lg:w-24"
+          priority
         />
       </NavbarBrand>
       <div className="flex md:order-2">
