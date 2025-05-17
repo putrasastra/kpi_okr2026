@@ -1,20 +1,41 @@
 "use client";
 
 import ApprovalModal from "@/components/request/approval-modal";
+import DatePicker from "@/components/utilities/date-picker/date-picker";
 import { PaginationComponent } from "@/components/utilities/pagination/pagination";
 import DataTableComponent from "@/components/utilities/table-data/table-data";
 import { Column } from "@/components/utilities/table-data/types";
 import { formatCurrency } from "@/lib/currency-format";
 import { formatDatePeriode } from "@/lib/date-format";
+import { getAllPlatforms } from "@/services/platform/platform-service";
 import {
   getDataRequest,
+  getRequestSummary,
   updateStatusRequest,
 } from "@/services/request/request-services";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Button } from "flowbite-react";
+import { format } from "date-fns";
+import { Button, Label, Select } from "flowbite-react";
+import { Form, Formik } from "formik";
 import { useSession } from "next-auth/react";
 import { useState } from "react";
-import { FaArrowsRotate, FaTable } from "react-icons/fa6";
+import { FaArrowsRotate, FaFilter, FaTable } from "react-icons/fa6";
+
+interface RequestData {
+  page: number;
+  page_size: number;
+  start_date?: string;
+  end_date?: string;
+  status?: string;
+  platform?: string;
+}
+
+interface FilterValues {
+  filter_start_date: string;
+  filter_end_date: string;
+  status: string;
+  platform: string;
+}
 
 export default function RequestPage() {
   const { data: session } = useSession();
@@ -24,6 +45,29 @@ export default function RequestPage() {
   const [pageSize, setPageSize] = useState(10);
   const [showModal, setShowModal] = useState(false);
   const [selectedItemId, setSelectedItemId] = useState<number | null>(null);
+  const [showFilters, setShowFilters] = useState(false);
+
+  // Filter states
+  const today = new Date();
+  const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+
+  const [startDate, setStartDate] = useState<Date | null>(firstDayOfMonth);
+  const [endDate, setEndDate] = useState<Date | null>(today);
+  const [statusFilter, setStatusFilter] = useState<string>("");
+  const [platformFilter, setPlatformFilter] = useState<string>("");
+
+  const formatDateToYYYYMMDD = (date: Date | null) => {
+    if (!date) return "";
+    return format(date, "yyyy-MM-dd");
+  };
+
+  const initialFilterValues: FilterValues = {
+    filter_start_date: formatDateToYYYYMMDD(startDate),
+    filter_end_date: formatDateToYYYYMMDD(endDate),
+    status: statusFilter,
+    platform: platformFilter,
+  };
+
   const isAdvertiser = session?.user?.role === "ROLE_ADVERTISER";
 
   const onPageChange = (page: number) => setCurrentPage(page);
@@ -33,8 +77,24 @@ export default function RequestPage() {
   };
 
   const { data, isPending, isError, refetch } = useQuery({
-    queryKey: ["request", currentPage, pageSize],
-    queryFn: () => getDataRequest({ page: currentPage, page_size: pageSize }),
+    queryKey: [
+      "request",
+      currentPage,
+      pageSize,
+      startDate,
+      endDate,
+      statusFilter,
+      platformFilter,
+    ],
+    queryFn: () =>
+      getDataRequest({
+        page: currentPage,
+        page_size: pageSize,
+        start_date: formatDateToYYYYMMDD(startDate),
+        end_date: formatDateToYYYYMMDD(endDate),
+        status: statusFilter || "",
+        platform: platformFilter || "",
+      } as RequestData),
     retry: 1,
     retryDelay: 1000,
   });
@@ -64,6 +124,31 @@ export default function RequestPage() {
       status: data.status,
       rejection_reason: data.rejectionReason,
     });
+  };
+
+  const handleResetFilters = () => {
+    setStartDate(null);
+    setEndDate(null);
+    setStatusFilter("");
+    setPlatformFilter("");
+    setCurrentPage(1);
+  };
+
+  const handleApplyFilterStatus = (status: string) => {
+    setStatusFilter(status);
+    setCurrentPage(1);
+  };
+
+  const handleFilterSubmit = (values: FilterValues) => {
+    setStartDate(
+      values.filter_start_date ? new Date(values.filter_start_date) : null,
+    );
+    setEndDate(
+      values.filter_end_date ? new Date(values.filter_end_date) : null,
+    );
+    setStatusFilter(values.status);
+    setPlatformFilter(values.platform);
+    setCurrentPage(1);
   };
 
   const baseColumns: Column[] = [
@@ -169,6 +254,28 @@ export default function RequestPage() {
 
   const columns = !isAdvertiser ? [...baseColumns, actionColumn] : baseColumns;
 
+  const { data: dataPlatforms } = useQuery({
+    queryKey: ["platform"],
+    queryFn: () => getAllPlatforms(),
+    retry: 1,
+    retryDelay: 1000,
+  });
+
+  const { data: summaryData, isLoading: isSummaryLoading } = useQuery({
+    queryKey: [
+      "request-summary",
+      platformFilter,
+      formatDateToYYYYMMDD(startDate),
+      formatDateToYYYYMMDD(endDate),
+    ],
+    queryFn: () =>
+      getRequestSummary({
+        platform: platformFilter,
+        start_date: formatDateToYYYYMMDD(startDate),
+        end_date: formatDateToYYYYMMDD(endDate),
+      }),
+  });
+
   return (
     <div className="space-y-7 rounded-lg bg-white p-4 shadow-md transition-colors duration-200 dark:bg-gray-800">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
@@ -178,7 +285,157 @@ export default function RequestPage() {
             Data Request
           </h1>
         </div>
+        <Button
+          color="blue"
+          size="sm"
+          onClick={() => setShowFilters(!showFilters)}
+          className="flex items-center gap-2"
+        >
+          <FaFilter className="h-4 w-4" />
+          {showFilters ? "Hide Filters" : "Show Filters"}
+        </Button>
       </div>
+
+      {showFilters && (
+        <div className="rounded-lg border border-gray-200 bg-white p-3 shadow-sm sm:p-4 dark:border-gray-700 dark:bg-gray-800">
+          <Formik
+            initialValues={initialFilterValues}
+            onSubmit={handleFilterSubmit}
+            enableReinitialize
+          >
+            {({ values, setFieldValue }) => (
+              <Form className="space-y-3 sm:space-y-4">
+                <div className="grid gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-4">
+                  <div className="col-span-full md:col-span-2">
+                    <Label className="mb-1.5 block text-sm font-medium">
+                      Date Range
+                    </Label>
+                    <div className="relative w-full">
+                      <DatePicker
+                        start_date="filter_start_date"
+                        end_date="filter_end_date"
+                        initialStartDate={startDate || new Date()}
+                        initialEndDate={endDate || new Date()}
+                        appenToBody={true}
+                      />
+                    </div>
+                  </div>
+                  <div className="col-span-full space-y-1.5 md:col-span-1">
+                    <Label
+                      htmlFor="status"
+                      className="block text-sm font-medium"
+                    >
+                      Status
+                    </Label>
+                    <Select
+                      id="status"
+                      name="status"
+                      value={values.status}
+                      onChange={(e) => setFieldValue("status", e.target.value)}
+                      className="w-full"
+                    >
+                      <option value="">All Status</option>
+                      <option value="PENDING">Pending</option>
+                      <option value="APPROVED">Approved</option>
+                      <option value="REJECT">Reject</option>
+                    </Select>
+                  </div>
+                  <div className="col-span-full space-y-1.5 md:col-span-1">
+                    <Label
+                      htmlFor="platform"
+                      className="block text-sm font-medium"
+                    >
+                      Platform
+                    </Label>
+                    <Select
+                      id="platform"
+                      name="platform"
+                      value={values.platform}
+                      onChange={(e) =>
+                        setFieldValue("platform", e.target.value)
+                      }
+                      className="w-full"
+                    >
+                      <option value="">All Platforms</option>
+                      {dataPlatforms?.data?.map((platform: any) => (
+                        <option key={platform.id} value={platform.id}>
+                          {platform.name}
+                        </option>
+                      ))}
+                    </Select>
+                  </div>
+                </div>
+                <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-2">
+                  <Button
+                    size="sm"
+                    color="gray"
+                    onClick={() => {
+                      setFieldValue("filter_start_date", "");
+                      setFieldValue("filter_end_date", "");
+                      setFieldValue("status", "");
+                      setFieldValue("platform", "");
+                      handleResetFilters();
+                    }}
+                    type="button"
+                    className="w-full sm:w-auto"
+                  >
+                    Reset Filters
+                  </Button>
+                  <Button
+                    size="sm"
+                    type="submit"
+                    color="blue"
+                    className="w-full sm:w-auto"
+                  >
+                    Apply Filters
+                  </Button>
+                </div>
+              </Form>
+            )}
+          </Formik>
+        </div>
+      )}
+
+      {summaryData?.data && (
+        <div className="mb-4 grid grid-cols-2 gap-4 md:grid-cols-4">
+          <div
+            onClick={() => handleApplyFilterStatus("")}
+            className="cursor-pointer rounded-lg bg-blue-50 p-4 text-center dark:bg-blue-900"
+          >
+            <div className="text-xs text-gray-500">Total Requests</div>
+            <div className="text-2xl font-bold text-blue-700 dark:text-blue-200">
+              {summaryData.data.total_request_budget}
+            </div>
+          </div>
+          <div
+            onClick={() => handleApplyFilterStatus("PENDING")}
+            className="cursor-pointer rounded-lg bg-yellow-50 p-4 text-center dark:bg-yellow-900"
+          >
+            <div className="text-xs text-gray-500">Pending</div>
+            <div className="text-2xl font-bold text-yellow-700 dark:text-yellow-200">
+              {summaryData.data.total_pending}
+            </div>
+          </div>
+          <div
+            onClick={() => handleApplyFilterStatus("APPROVED")}
+            className="cursor-pointer rounded-lg bg-green-50 p-4 text-center dark:bg-green-900"
+          >
+            <div className="text-xs text-gray-500">Approved</div>
+            <div className="text-2xl font-bold text-green-700 dark:text-green-200">
+              {summaryData.data.total_approved}
+            </div>
+          </div>
+          <div
+            onClick={() => handleApplyFilterStatus("REJECT")}
+            className="cursor-pointer rounded-lg bg-red-50 p-4 text-center dark:bg-red-900"
+          >
+            <div className="text-xs text-gray-500">Rejected</div>
+            <div className="text-2xl font-bold text-red-700 dark:text-red-200">
+              {summaryData.data.total_rejected}
+            </div>
+          </div>
+        </div>
+      )}
 
       <DataTableComponent
         data={data?.data?.data}

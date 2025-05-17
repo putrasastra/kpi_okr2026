@@ -2,10 +2,25 @@ import axiosInstance from "@/components/providers/axios-instance";
 import { API_URLS } from "@/lib/api-urls";
 import { CreateBudgetRequest, RequestData, UpdateStatusRequest } from "./types";
 
+export const getRequestSummary = async (params: {
+  platform?: string;
+  start_date?: string;
+  end_date?: string;
+}) => {
+  const { platform, start_date, end_date } = params;
+  const response = await axiosInstance.get(
+    `${API_URLS.BASE_URL}/secure/v1/request_budget/summary`,
+    {
+      params: { platform, start_date, end_date },
+    },
+  );
+  return response.data;
+};
+
 export const getDataRequest = async (data: RequestData) => {
   try {
     const response = await axiosInstance.get(
-      `${API_URLS.BASE_URL}/secure/v1/request_budget?page=${data.page}&limit=${data.page_size}`,
+      `${API_URLS.BASE_URL}/secure/v1/request_budget?page=${data.page}&limit=${data.page_size}&start_date=${data.start_date || ""}&end_date=${data.end_date || ""}&status=${data.status || ""}&platform=${data.platform || ""}`,
     );
     return response.data;
   } catch (error: any) {
