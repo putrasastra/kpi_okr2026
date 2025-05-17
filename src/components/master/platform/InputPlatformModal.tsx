@@ -8,22 +8,35 @@ import {
   ModalFooter,
   TextInput,
 } from "flowbite-react";
+import { ErrorMessage, Field, FieldInputProps, Form, Formik } from "formik";
 import { useRef } from "react";
-import { Formik, Form, Field, ErrorMessage, FieldInputProps, FieldProps } from "formik";
-import { InputPlatformModalProps, PlatformFormValues } from "./types";
 import { PlatformSchema } from "./schema";
+import { InputPlatformModalProps } from "./types";
 // Import komponen ImageDropzone
-import ImageDropzone from "@/components/utilities/image-dropzone/image-dropzone";
+import ReactSelect from "@/components/utilities/react-select/react-select";
+import { getAllExpenses } from "@/services/expense/expense-service";
+import { ExpenseData } from "@/services/expense/types";
+import { useQuery } from "@tanstack/react-query";
 
 const InputPlatformModal: React.FC<InputPlatformModalProps> = ({
   isOpen,
   onClose,
   onSubmit,
-  initialValues = { name: "", icon_url: "", color_code: "" },
+  initialValues = {
+    name: "",
+    icon_url: "",
+    color_code: "",
+    expense_tag_id: null,
+  },
   isEdit = false,
 }) => {
   const nameInputRef = useRef<HTMLInputElement>(null);
-
+  const { data: dataExpenses } = useQuery({
+    queryKey: ["expenses"],
+    queryFn: () => getAllExpenses(),
+    retry: 1,
+    retryDelay: 1000,
+  });
   return (
     <Modal show={isOpen} size="md" onClose={onClose} dismissible>
       <div className="from-primary-50 rounded-t-lg border-b border-gray-100 bg-gradient-to-r to-indigo-50 p-6 dark:border-gray-700 dark:from-gray-800 dark:to-gray-700">
@@ -48,6 +61,27 @@ const InputPlatformModal: React.FC<InputPlatformModalProps> = ({
         >
           {({ errors, touched }) => (
             <Form id="platform-form" className="space-y-5">
+              <div className="space-y-2">
+                <label
+                  htmlFor="expense_tag_id"
+                  className="block text-sm font-medium text-gray-900 dark:text-gray-200"
+                >
+                  Expense Type <span className="text-red-500">*</span>
+                </label>
+                <ReactSelect
+                  isClearable
+                  id="expense_tag_id"
+                  name="expense_tag_id"
+                  placeholder="Pilih expense type"
+                  options={
+                    dataExpenses?.data?.map((expense: ExpenseData) => ({
+                      value: expense.id,
+                      label: expense.name,
+                    })) || []
+                  }
+                />
+              </div>
+
               <div>
                 <Label
                   htmlFor="name"
@@ -71,63 +105,6 @@ const InputPlatformModal: React.FC<InputPlatformModalProps> = ({
                 </Field>
                 <ErrorMessage
                   name="name"
-                  component="div"
-                  className="mt-1.5 text-sm text-red-500"
-                />
-              </div>
-              
-              <div>
-                <Label
-                  htmlFor="color_code"
-                  className="mb-1 block font-medium text-gray-700 dark:text-gray-200"
-                >
-                  Kode Warna
-                </Label>
-                <Field name="color_code">
-                  {({ field }: { field: FieldInputProps<string> }) => (
-                    <TextInput
-                      id="color_code"
-                      placeholder="contoh: #4267B2"
-                      className="w-full transition-all duration-200 focus:ring-2 focus:ring-blue-300"
-                      {...field}
-                      color={
-                        errors.color_code && touched.color_code
-                          ? "failure"
-                          : undefined
-                      }
-                    />
-                  )}
-                </Field>
-                <ErrorMessage
-                  name="color_code"
-                  component="div"
-                  className="mt-1.5 text-sm text-red-500"
-                />
-              </div>
-
-
-              <div>
-                <Label
-                  htmlFor="icon_url"
-                  className="mb-1 block font-medium text-gray-700 dark:text-gray-200"
-                >
-                  Icon
-                </Label>
-                <Field name="icon_url">
-                  {({ field, form }: FieldProps<string, PlatformFormValues>) => (
-                    <ImageDropzone 
-                      field={field} 
-                      form={form} 
-                      error={errors.icon_url}
-                      touched={touched.icon_url}
-                      maxSizeMB={2}
-                      dropzoneText="Klik untuk upload atau drag & drop"
-                      dropzoneSubText="SVG, PNG, atau JPG (maks. 2MB)"
-                    />
-                  )}
-                </Field>
-                <ErrorMessage
-                  name="icon_url"
                   component="div"
                   className="mt-1.5 text-sm text-red-500"
                 />
