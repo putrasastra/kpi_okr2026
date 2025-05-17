@@ -1,6 +1,13 @@
 "use client";
 
-import { Field, Form, Formik, ErrorMessage, FormikHelpers, FieldInputProps } from "formik";
+import {
+  Field,
+  Form,
+  Formik,
+  ErrorMessage,
+  FormikHelpers,
+  FieldInputProps,
+} from "formik";
 import { Button, Checkbox, Label, Textarea, TextInput } from "flowbite-react";
 import { useRouter } from "next/navigation";
 import { FaNewspaper, FaRegCircleCheck, FaXmark } from "react-icons/fa6";
@@ -13,6 +20,7 @@ import { BudgetRequestSchema } from "./schema";
 import { BudgetFormValues, CampaignData, PlatformData } from "./types";
 import ReactSelect from "@/components/utilities/react-select/react-select";
 import toast from "react-hot-toast";
+import CurrencyInput from "@/components/utilities/currency-input/currency-input";
 
 export default function InputPage() {
   const router = useRouter();
@@ -172,17 +180,11 @@ export default function InputPage() {
               >
                 Jumlah Budget <span className="text-red-500">*</span>
               </label>
-              <Field name="amount">
-                {({ field }: { field: FieldInputProps<string> }) => (
-                  <TextInput
-                    id="amount"
-                    type="number"
-                    placeholder="Rp. 1.000.000"
-                    className={`w-full ${errors.amount && touched.amount ? "border-red-500" : ""}`}
-                    {...field}
-                  />
-                )}
-              </Field>
+              <CurrencyInput
+                id="amount"
+                name="amount"
+                placeholder="Rp 0"
+              />
               <ErrorMessage name="amount">
                 {(msg) => (
                   <div className="mt-1 text-xs text-red-500">{msg}</div>
