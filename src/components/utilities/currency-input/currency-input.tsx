@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useField } from "formik";
 import { TextInput } from "flowbite-react";
 import { CurrencyInputProps } from "./types";
@@ -43,7 +43,6 @@ const CurrencyInput: React.FC<CurrencyInputProps> = ({
       setDisplayValue("");
       setValue(0);
     } else {
-      // Parse ke numeric dan format untuk display
       const numericAsInt = parseInt(numericValue, 10);
       setDisplayValue(formatCurrency(numericAsInt));
       setValue(numericAsInt);
@@ -60,6 +59,12 @@ const CurrencyInput: React.FC<CurrencyInputProps> = ({
   const handleFocus = (e: React.FocusEvent<HTMLInputElement>) => {
     e.target.select();
   };
+
+  useEffect(() => {
+    if (field.value !== undefined && field.value !== null) {
+      setDisplayValue(formatCurrency(field.value));
+    }
+  }, [field.value]);
 
   return (
     <div>
