@@ -147,7 +147,7 @@ const TrackingPage = () => {
             onOpenChange={setShowFilters}
             content={
               <Formik initialValues={filter} onSubmit={onsubmitFilter}>
-                {() => (
+                {({ values }) => (
                   <Form className="flex w-72 flex-col gap-4 p-4 text-sm text-gray-500 dark:text-gray-400">
                     <ReactSelect
                       id="platform_id"
@@ -165,8 +165,8 @@ const TrackingPage = () => {
                       start_date="start_date"
                       end_date="end_date"
                       appenToBody={true}
-                      initialStartDate={new Date(filter.start_date)}
-                      initialEndDate={new Date(filter.end_date)}
+                      initialStartDate={new Date(values.start_date)}
+                      initialEndDate={new Date(values.end_date)}
                     />
 
                     <Button
