@@ -34,6 +34,9 @@ export function NavbarComponent() {
   const { theme, setTheme } = useTheme();
   const { data: session } = useSession();
   const isAdmin = session?.user?.role === "ROLE_ADMIN";
+  const isDistributorORPiutang =
+    session?.user?.role === "ROLE_DISRIBUTOR" ||
+    session?.user?.role === "ROLE_PIUTANG";
 
   const [masterMenuOpen, setMasterMenuOpen] = useState(false);
 
@@ -181,7 +184,7 @@ export function NavbarComponent() {
           )}
         </Link>
 
-        {isAdmin && (
+        {isDistributorORPiutang && (
           <Link
             href="/budget"
             className={`relative flex items-center gap-2 px-2 py-3 ${
