@@ -35,7 +35,7 @@ export function NavbarComponent() {
   const { data: session } = useSession();
   const isAdmin = session?.user?.role === "ROLE_ADMIN";
   const isDistributorORPiutang =
-    session?.user?.role === "ROLE_DISRIBUTOR" ||
+    session?.user?.role === "ROLE_DISTRIBUTOR" ||
     session?.user?.role === "ROLE_PIUTANG";
 
   const [masterMenuOpen, setMasterMenuOpen] = useState(false);
