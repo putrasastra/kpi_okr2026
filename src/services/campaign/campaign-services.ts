@@ -35,7 +35,7 @@ export const createCampaigns = async (data: CampaignData) => {
   }
 };
 
-export const updateCampaigns = async (id: number , data: CampaignData) => {
+export const updateCampaigns = async (id: number, data: CampaignData) => {
   try {
     const response = await axiosInstance.put(
       `${API_URLS.BASE_URL}/secure/v1/campaign/${id}`,
@@ -55,7 +55,7 @@ export const updateCampaigns = async (id: number , data: CampaignData) => {
 export const deleteCampaigns = async (id: number) => {
   try {
     const response = await axiosInstance.delete(
-      `${API_URLS.BASE_URL}/secure/v1/campaign/${id}`
+      `${API_URLS.BASE_URL}/secure/v1/campaign/${id}`,
     );
     return response.data;
   } catch (error: any) {

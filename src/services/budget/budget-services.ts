@@ -21,7 +21,8 @@ export const getAllBudgets = async (data: ParamsBudget) => {
 export const createBudgets = async (data: BudgetRequest) => {
   try {
     const response = await axiosInstance.post(
-      `${API_URLS.BASE_URL}/secure/v1/budget/create`, data,
+      `${API_URLS.BASE_URL}/secure/v1/budget/create`,
+      data,
     );
     return response.data;
   } catch (error: any) {
@@ -37,7 +38,8 @@ export const createBudgets = async (data: BudgetRequest) => {
 export const updateBudgets = async (data: BudgetRequest) => {
   try {
     const response = await axiosInstance.post(
-      `${API_URLS.BASE_URL}/secure/v1/budget/update`, data,
+      `${API_URLS.BASE_URL}/secure/v1/budget/update`,
+      data,
     );
     return response.data;
   } catch (error: any) {

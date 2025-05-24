@@ -2,7 +2,6 @@ import axiosInstance from "@/components/providers/axios-instance";
 import { API_URLS } from "@/lib/api-urls";
 import { UploadOptions } from "./types";
 
-
 export const uploadImage = async (file: File, options?: UploadOptions) => {
   try {
     const formData = new FormData();
@@ -60,6 +59,6 @@ export const getImageUrl = (
   } else if (type === "high") {
     url = "files_image_high";
   }
-  
+
   return `${API_URLS.SELLIN_URL}/storage/${url}/${file_name}`;
 };

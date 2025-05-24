@@ -1,12 +1,13 @@
 import "next-auth";
 import { DefaultSession, DefaultUser } from "next-auth";
-import { JWT } from "next-auth/jwt";
+import "next-auth/jwt";
 
 declare module "next-auth" {
   interface Session {
     accessToken?: string;
     refreshToken?: string;
     expiresIn?: number;
+    expiresAt?: string;
     user: {
       id?: string;
       role?: string;
@@ -19,6 +20,7 @@ declare module "next-auth" {
     accessToken?: string;
     refreshToken?: string;
     expiresIn?: number;
+    expiresAt?: string;
   }
 }
 
@@ -29,5 +31,6 @@ declare module "next-auth/jwt" {
     accessToken?: string;
     refreshToken?: string;
     expiresIn?: number;
+    expiresAt?: string;
   }
 }

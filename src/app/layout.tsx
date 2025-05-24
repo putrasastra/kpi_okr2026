@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
-import { Poppins, Roboto } from "next/font/google";
-import "./globals.css";
-import { ThemeModeScript } from "flowbite-react";
 import { TanstackProviders } from "@/components/providers/tanstack-providers";
 import ThemeProviders from "@/components/providers/theme-providers";
+import { ThemeModeScript } from "flowbite-react";
+import type { Metadata } from "next";
+import { Poppins, Roboto } from "next/font/google";
 import { Toaster } from "react-hot-toast";
+import "./globals.css";
 
 const poppins = Poppins({
   subsets: ["latin"],

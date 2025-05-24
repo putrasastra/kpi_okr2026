@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { FcGoogle } from "react-icons/fc";
 import { HiInformationCircle } from "react-icons/hi";
 
 export default function LoginPage() {
@@ -116,6 +117,27 @@ export default function LoginPage() {
             ) : (
               "Masuk"
             )}
+          </Button>
+
+          <div className="relative my-4">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-gray-300"></div>
+            </div>
+            <div className="relative flex justify-center text-sm">
+              <span className="bg-gray-100 px-2 text-gray-500 dark:bg-gray-900 dark:text-gray-400">
+                Or continue with
+              </span>
+            </div>
+          </div>
+
+          <Button
+            type="button"
+            color="light"
+            onClick={() => signIn("google", { prompt: "select_account" })}
+            className="flex items-center justify-center gap-2"
+          >
+            <FcGoogle className="h-5 w-5" />
+            <span>Continue with Google</span>
           </Button>
         </form>
       </Card>
