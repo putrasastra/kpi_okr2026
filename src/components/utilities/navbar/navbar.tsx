@@ -93,7 +93,10 @@ export function NavbarComponent() {
           label={
             <Avatar
               alt={session?.user?.name || "User"}
-              img={`https://ui-avatars.com/api/?name=${session?.user?.name}`}
+              img={
+                session?.user?.image ||
+                `https://ui-avatars.com/api/?name=${session?.user?.name}`
+              }
               rounded
             />
           }
