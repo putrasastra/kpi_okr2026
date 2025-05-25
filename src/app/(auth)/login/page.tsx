@@ -4,13 +4,14 @@ import { Alert, Button, Card, Label, Spinner, TextInput } from "flowbite-react";
 import { signIn } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { FcGoogle } from "react-icons/fc";
 import { HiInformationCircle } from "react-icons/hi";
 
 export default function LoginPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   const [formData, setFormData] = useState({
     username: "",
@@ -19,6 +20,13 @@ export default function LoginPage() {
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const errorParam = searchParams.get("error");
+    if (errorParam === "Callback") {
+      setError("Pastikan email anda sudah terdaftar di sellin.");
+    }
+  }, [searchParams]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
@@ -73,7 +81,7 @@ export default function LoginPage() {
             icon={HiInformationCircle}
             onDismiss={() => setError("")}
           >
-            <span className="font-medium">Login failed!</span> {error}
+            <span className="font-medium">Login gagal!</span> {error}
           </Alert>
         )}
 
