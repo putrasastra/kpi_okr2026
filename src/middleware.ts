@@ -24,7 +24,7 @@ export async function middleware(request: NextRequest) {
     if (!token) {
       return NextResponse.redirect(new URL("/login", request.url));
     }
-    return NextResponse.redirect(new URL("/home", request.url));
+    return NextResponse.redirect(new URL("/ticket", request.url));
   }
 
   if (!token && isProtectedRoute) {
@@ -35,13 +35,13 @@ export async function middleware(request: NextRequest) {
 
   if (token && isAdminOnlyRoute && !["ROLE_ADMIN"].includes(token.role || "")) {
     return NextResponse.redirect(
-      new URL("/home?accessDenied=true", request.url),
+      new URL("/ticket?accessDenied=true", request.url),
     );
   }
 
   // Jika user sudah login dan mencoba mengakses halaman login/register
   if (token && (pathname === "/login" || pathname === "/register")) {
-    return NextResponse.redirect(new URL("/home", request.url));
+    return NextResponse.redirect(new URL("/ticket", request.url));
   }
 
   // Jika user mengakses API routes tanpa token yang valid
@@ -61,10 +61,7 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     "/((?!api/auth|_next/static|_next/image|favicon.ico).*)",
-    "/home/:path*",
-    "/request/:path*",
-    "/tracking/:path*",
+    "/ticket/:path*",
     "/login",
-    "/register",
   ],
 };

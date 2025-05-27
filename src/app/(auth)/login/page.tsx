@@ -51,7 +51,7 @@ function LoginForm() {
       setError("Login gagal. Periksa kembali username dan password Anda.");
       setLoading(false);
     } else {
-      router.push("/home");
+      router.push("/ticket");
     }
   };
 
@@ -71,7 +71,7 @@ function LoginForm() {
         <h2 className="text-center text-gray-400">
           Gunakan akun sellin untuk login. Belum memiliki akun?{" "}
           <span className="text-primary-500 font-medium dark:text-white">
-            <Link href="register">Contact Admin</Link>
+            <Link href="#">Contact Admin</Link>
           </span>
         </h2>
 

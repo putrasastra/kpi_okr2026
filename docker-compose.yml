@@ -1,13 +1,13 @@
 version: '3.8'
 
 services:
-  ads-budget:
-    image: maxzycon/ads-budget-fe
-    container_name: ads-budget-fe
-    build:
-      context: .
-      dockerfile: Dockerfile
-    # use this for local development
+  support:
+    image: maxzycon/support-fe
+    container_name: support-fe
+    # uncomment this for local development
+    # build:
+    #   context: .
+    #   dockerfile: Dockerfile
     # ports:
     #   - "3000:3000"
     environment:
@@ -15,12 +15,12 @@ services:
     restart: unless-stopped
     labels:
       - traefik.enable=true
-      - traefik.http.routers.adsbudgetfe.rule=Host(`ads.sastro.id`)
-      - traefik.http.routers.adsbudgetfe.tls=true
-      - traefik.http.routers.adsbudgetfe.tls.certresolver=letsencryptresolver
-      - traefik.http.middlewares.adsbudgetfe-redirectscheme.redirectscheme.scheme=https
-      - traefik.http.middlewares.adsbudgetfe-redirectscheme.redirectscheme.permanent=true
-      - traefik.http.services.adsbudgetfe.loadbalancer.server.port=3000
+      - traefik.http.routers.supportfe.rule=Host(`support.sastro.id`)
+      - traefik.http.routers.supportfe.tls=true
+      - traefik.http.routers.supportfe.tls.certresolver=letsencryptresolver
+      - traefik.http.middlewares.supportfe-redirectscheme.redirectscheme.scheme=https
+      - traefik.http.middlewares.supportfe-redirectscheme.redirectscheme.permanent=true
+      - traefik.http.services.supportfe.loadbalancer.server.port=3000
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000"]
       interval: 30s

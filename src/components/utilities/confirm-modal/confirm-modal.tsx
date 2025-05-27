@@ -13,7 +13,7 @@ export const ConfirmModal = ({
   cancelText = "No, cancel",
 }: ConfirmModalProps) => {
   return (
-    <Modal show={show} size="md" onClose={onClose} popup>
+    <Modal show={show} size="md" onClose={onClose} popup dismissible={true}>
       <ModalHeader />
       <ModalBody>
         <div className="text-center">

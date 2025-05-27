@@ -19,12 +19,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   HiMoon,
-  HiOutlineBriefcase,
-  HiOutlineChartBar,
-  HiOutlineCog,
-  HiOutlineHome,
   HiOutlineLogout,
-  HiOutlinePaperAirplane,
+  HiOutlineTicket,
   HiSun,
 } from "react-icons/hi";
 
@@ -33,13 +29,6 @@ export function NavbarComponent() {
   const [mounted, setMounted] = useState(false);
   const { theme, setTheme } = useTheme();
   const { data: session } = useSession();
-  const isAdmin = session?.user?.role === "ROLE_ADMIN";
-  const isDistributorORPiutang =
-    session?.user?.role === "ROLE_DISTRIBUTOR" ||
-    session?.user?.role === "ROLE_PIUTANG";
-
-  const [masterMenuOpen, setMasterMenuOpen] = useState(false);
-
   const isActive = (path: string) => {
     return pathname === path || pathname.startsWith(path + "/");
   };
@@ -145,141 +134,33 @@ export function NavbarComponent() {
       </div>
       <NavbarCollapse>
         <Link
-          href="/home"
+          href="/ticket-category"
           className={`relative flex items-center gap-2 px-2 py-3 ${
-            isActive("/home")
+            isActive("/ticket-category")
               ? "rounded-md bg-white/25 md:bg-transparent md:px-0 dark:bg-blue-700/25 md:dark:bg-transparent"
               : ""
           }`}
         >
-          <HiOutlineHome className="h-5 w-5" />
-          Home
-          {mounted && isActive("/home") && (
+          <HiOutlineTicket className="h-5 w-5" />
+          Kategori Ticket
+          {mounted && isActive("/ticket-category") && (
             <span className="absolute -bottom-2.5 hidden h-1 w-full rounded-full bg-white md:block" />
           )}
         </Link>
         <Link
-          href="/request"
+          href="/ticket"
           className={`relative flex items-center gap-2 px-2 py-3 ${
-            isActive("/request")
+            isActive("/ticket")
               ? "rounded-md bg-white/25 md:bg-transparent md:px-0 dark:bg-blue-700/25 md:dark:bg-transparent"
               : ""
           }`}
         >
-          <HiOutlinePaperAirplane className="h-5 w-5" />
-          Request
-          {mounted && isActive("/request") && (
+          <HiOutlineTicket className="h-5 w-5" />
+          Ticket
+          {mounted && isActive("/ticket") && (
             <span className="absolute -bottom-2.5 hidden h-1 w-full rounded-full bg-white md:block" />
           )}
         </Link>
-        <Link
-          href="/tracking"
-          className={`relative flex items-center gap-2 px-2 py-3 ${
-            isActive("/tracking")
-              ? "rounded-md bg-white/25 md:bg-transparent md:px-0 dark:bg-blue-700/25 md:dark:bg-transparent"
-              : ""
-          }`}
-        >
-          <HiOutlineChartBar className="h-5 w-5" />
-          Tracking
-          {mounted && isActive("/tracking") && (
-            <span className="absolute -bottom-2.5 hidden h-1 w-full rounded-full bg-white md:block" />
-          )}
-        </Link>
-
-        {isDistributorORPiutang && (
-          <Link
-            href="/budget"
-            className={`relative flex items-center gap-2 px-2 py-3 ${
-              isActive("/budget")
-                ? "rounded-md bg-white/25 md:bg-transparent md:px-0 dark:bg-blue-700/25 md:dark:bg-transparent"
-                : ""
-            }`}
-          >
-            <HiOutlineBriefcase className="h-5 w-5" />
-            Budget
-            {mounted && isActive("/budget") && (
-              <span className="absolute -bottom-2.5 hidden h-1 w-full rounded-full bg-white md:block" />
-            )}
-          </Link>
-        )}
-
-        {isAdmin && (
-          <div
-            className="relative"
-            onMouseEnter={() =>
-              window.innerWidth > 768 && setMasterMenuOpen(true)
-            }
-            onMouseLeave={() =>
-              window.innerWidth > 768 && setMasterMenuOpen(false)
-            }
-          >
-            <div
-              className={`flex cursor-pointer items-center gap-2 px-2 py-3 ${
-                isActive("/master")
-                  ? "rounded-md bg-white/25 md:bg-transparent md:px-0 dark:bg-blue-700/25 md:dark:bg-transparent"
-                  : ""
-              }`}
-              onClick={() => {
-                setMasterMenuOpen(!masterMenuOpen);
-              }}
-            >
-              <HiOutlineCog className="h-5 w-5" />
-              Master
-              {mounted && isActive("/master") && (
-                <span className="absolute -bottom-2.5 hidden h-1 w-full rounded-full bg-white md:block" />
-              )}
-              <svg
-                className={`ml-1 h-4 w-4 transition-transform duration-200 ${
-                  masterMenuOpen ? "rotate-180" : ""
-                }`}
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M19 9l-7 7-7-7"
-                />
-              </svg>
-            </div>
-            <div
-              className={`${
-                masterMenuOpen
-                  ? "visible opacity-100"
-                  : "invisible opacity-0 md:group-hover:visible md:group-hover:opacity-100"
-              } mobile:relative mobile:w-full absolute left-0 z-50 mt-1 w-48 rounded-md bg-white shadow-lg transition-all duration-300 md:left-0 dark:bg-gray-700`}
-            >
-              <div className="py-1">
-                <Link
-                  href="/master/campaign"
-                  className={`block px-4 py-2 text-sm transition-colors ${
-                    isActive("/master/campaign")
-                      ? "text-primary-700 bg-blue-100 dark:bg-gray-600 dark:text-white"
-                      : "text-gray-700 hover:bg-gray-100 dark:text-white dark:hover:bg-gray-800"
-                  }`}
-                  onClick={() => setMasterMenuOpen(false)}
-                >
-                  Campaign
-                </Link>
-                <Link
-                  href="/master/platform"
-                  className={`block px-4 py-2 text-sm transition-colors ${
-                    isActive("/master/platform")
-                      ? "text-primary-700 bg-blue-100 dark:bg-gray-600 dark:text-white"
-                      : "text-gray-700 hover:bg-gray-100 dark:text-white dark:hover:bg-gray-800"
-                  }`}
-                  onClick={() => setMasterMenuOpen(false)}
-                >
-                  Platform
-                </Link>
-              </div>
-            </div>
-          </div>
-        )}
       </NavbarCollapse>
     </Navbar>
   );
