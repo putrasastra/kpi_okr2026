@@ -21,8 +21,8 @@ const roboto = Roboto({
 });
 
 export const metadata: Metadata = {
-  title: "Budget Ads",
-  description: "Management Budget Ads",
+  title: "Support System",
+  description: "Support system sastro",
 };
 
 export default function RootLayout({
