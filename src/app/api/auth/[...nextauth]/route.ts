@@ -136,6 +136,19 @@ const handler = NextAuth({
     signIn: "/login",
     error: "/login",
   },
+
+  cookies: {
+    sessionToken: {
+      name: "__Secure-next-auth.session-token",
+      options: {
+        httpOnly: true,
+        sameSite: "none",
+        secure: true,
+        path: "/",
+        domain: ".sastro.id",
+      },
+    },
+  },
 });
 
 // Function to check if date is expired in Asia/Makassar timezone
