@@ -1,7 +1,7 @@
 import { getToken } from "next-auth/jwt";
 import { NextRequest, NextResponse } from "next/server";
 
-const protectedRoutes = ["/ticket", "/ticket-category"];
+const protectedRoutes = ["/ticket", "/ticket-category", "/forbidden"];
 
 export async function middleware(request: NextRequest) {
   const token = await getToken({
@@ -10,7 +10,6 @@ export async function middleware(request: NextRequest) {
   });
 
   const hostname = request.headers.get("host") || "";
-  const subdomain = hostname.split(".")[0];
 
   const { pathname } = request.nextUrl;
 
@@ -35,14 +34,17 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL("/ticket", request.url));
   }
 
-  // Check if user has permission to access the subdomain
-  if (!token?.whitelistDomain?.includes(subdomain)) {
-    const redirectUrl = new URL("/forbidden", request.url);
-    redirectUrl.searchParams.set(
-      "message",
-      `You do not have permission to access the subdomain: ${subdomain}`,
-    );
-    return NextResponse.redirect(redirectUrl);
+  // Skip domain check for forbidden page to prevent redirect loops
+  if (pathname !== "/forbidden") {
+    // Check if user has permission to access the subdomain
+    if (!token?.whitelistDomain?.includes(hostname)) {
+      const redirectUrl = new URL("/forbidden", request.url);
+      redirectUrl.searchParams.set(
+        "message",
+        `You do not have permission to access the subdomain: ${hostname}`,
+      );
+      return NextResponse.redirect(redirectUrl);
+    }
   }
 
   // Jika user mengakses API routes tanpa token yang valid
