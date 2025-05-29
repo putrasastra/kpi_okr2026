@@ -34,7 +34,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   };
 
-  if (pathname === "/") {
+  if (pathname === "/" || pathname === "/login" || pathname === "/register") {
     return token
       ? NextResponse.redirect(new URL("/ticket", request.url))
       : redirectToLogin();
