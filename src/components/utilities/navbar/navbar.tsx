@@ -18,6 +18,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
+  HiHome,
   HiMoon,
   HiOutlineLogout,
   HiOutlineTicket,
@@ -61,6 +62,14 @@ export function NavbarComponent() {
         />
       </NavbarBrand>
       <div className="flex md:order-2">
+        <a
+          href="https://sso.sastro.id/menu"
+          className="my-auto mr-5 h-fit w-fit cursor-pointer rounded-full transition-colors duration-200"
+          aria-label="Menu"
+        >
+          <HiHome className="h-7 w-7 text-white" />
+        </a>
+
         {/* Dark Mode Toggle */}
         <button
           onClick={() => setTheme(theme === "dark" ? "light" : "dark")}

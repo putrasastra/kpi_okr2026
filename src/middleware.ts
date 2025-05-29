@@ -2,6 +2,7 @@ import { getToken } from "next-auth/jwt";
 import { NextRequest, NextResponse } from "next/server";
 
 const protectedRoutes = ["/ticket", "/ticket-category", "/forbidden"];
+const isLocalhost = process.env.NODE_ENV === "development";
 
 export async function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
@@ -11,7 +12,7 @@ export async function middleware(request: NextRequest) {
   });
 
   const host = request.headers.get("host") ?? "support.sastro.id";
-  const protocol = host.includes("localhost") ? "http" : "https";
+  const protocol = isLocalhost ? "http" : "https";
   const fullHostURL = `${protocol}://${host}`;
   const callbackUrl = `${fullHostURL}${pathname}${search}`;
 
@@ -20,11 +21,15 @@ export async function middleware(request: NextRequest) {
   );
 
   const redirectToLogin = () => {
-    const url = new URL("https://sso.sastro.id/login");
+    const url = new URL(
+      isLocalhost
+        ? "http://localhost:3000/login"
+        : "https://sso.sastro.id/login",
+    );
     url.searchParams.set("callbackUrl", callbackUrl);
     url.searchParams.set(
       "message",
-      "You are not authorized to access this page",
+      "Kamu tidak memiliki akses ke halaman ini, silahkan login terlebih dahulu.",
     );
     return NextResponse.redirect(url);
   };
@@ -44,19 +49,20 @@ export async function middleware(request: NextRequest) {
   if (
     pathname !== "/forbidden" &&
     token &&
-    !token?.whitelistDomain?.includes(fullHostURL)
+    !token?.whitelistDomain?.includes(fullHostURL) &&
+    !isLocalhost
   ) {
     const url = new URL("/forbidden", request.url);
     url.searchParams.set(
       "message",
-      `You do not have permission to access the subdomain: ${fullHostURL}`,
+      `Kamu tidak memiliki akses ke subdomain: ${fullHostURL}`,
     );
     return NextResponse.redirect(url);
   }
 
   if (pathname.startsWith("/api/protected") && !token) {
     return new NextResponse(
-      JSON.stringify({ message: "Authentication required" }),
+      JSON.stringify({ message: "Autentikasi diperlukan" }),
       {
         status: 401,
         headers: { "content-type": "application/json" },
