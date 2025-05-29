@@ -10,6 +10,8 @@ export async function middleware(request: NextRequest) {
   });
 
   const hostname = request.headers.get("host") || "";
+  const protocol = "https";
+  const fullHostURL = `${protocol}://${hostname}`;
 
   const { pathname } = request.nextUrl;
 
@@ -37,11 +39,11 @@ export async function middleware(request: NextRequest) {
   // Skip domain check for forbidden page to prevent redirect loops
   if (pathname !== "/forbidden") {
     // Check if user has permission to access the subdomain
-    if (!token?.whitelistDomain?.includes(hostname)) {
+    if (!token?.whitelistDomain?.includes(fullHostURL)) {
       const redirectUrl = new URL("/forbidden", request.url);
       redirectUrl.searchParams.set(
         "message",
-        `You do not have permission to access the subdomain: ${hostname}`,
+        `You do not have permission to access the subdomain: ${fullHostURL}`,
       );
       return NextResponse.redirect(redirectUrl);
     }
