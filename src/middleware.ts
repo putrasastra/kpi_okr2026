@@ -1,8 +1,7 @@
 import { getToken } from "next-auth/jwt";
 import { NextRequest, NextResponse } from "next/server";
 
-const protectedRoutes = ["/home", "/request", "/tracking"];
-const adminOnlyRoutes = ["/master"];
+const protectedRoutes = ["/ticket", "/ticket-category"];
 
 export async function middleware(request: NextRequest) {
   const token = await getToken({
@@ -10,13 +9,12 @@ export async function middleware(request: NextRequest) {
     secret: process.env.NEXTAUTH_SECRET,
   });
 
+  const hostname = request.headers.get("host") || "";
+  const subdomain = hostname.split(".")[0];
+
   const { pathname } = request.nextUrl;
 
   const isProtectedRoute = protectedRoutes.some(
-    (route) => pathname === route || pathname.startsWith(`${route}/`),
-  );
-
-  const isAdminOnlyRoute = adminOnlyRoutes.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`),
   );
 
@@ -28,20 +26,23 @@ export async function middleware(request: NextRequest) {
   }
 
   if (!token && isProtectedRoute) {
-    const url = new URL("/login", request.url);
-    url.searchParams.set("callbackUrl", encodeURI(request.url));
-    return NextResponse.redirect(url);
+    const redirectUrl = new URL("https://sso.sastro.id/login");
+    redirectUrl.searchParams.set("callbackUrl", request.url); // return back
+    return NextResponse.redirect(redirectUrl);
   }
 
-  if (token && isAdminOnlyRoute && !["ROLE_ADMIN"].includes(token.role || "")) {
-    return NextResponse.redirect(
-      new URL("/ticket?accessDenied=true", request.url),
-    );
-  }
-
-  // Jika user sudah login dan mencoba mengakses halaman login/register
   if (token && (pathname === "/login" || pathname === "/register")) {
     return NextResponse.redirect(new URL("/ticket", request.url));
+  }
+
+  // Check if user has permission to access the subdomain
+  if (!token?.whitelistDomain?.includes(subdomain)) {
+    const redirectUrl = new URL("/forbidden", request.url);
+    redirectUrl.searchParams.set(
+      "message",
+      `You do not have permission to access the subdomain: ${subdomain}`,
+    );
+    return NextResponse.redirect(redirectUrl);
   }
 
   // Jika user mengakses API routes tanpa token yang valid

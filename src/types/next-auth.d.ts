@@ -11,12 +11,14 @@ declare module "next-auth" {
     user: {
       id?: string;
       role?: string;
+      whitelistDomain?: string[];
     } & DefaultSession["user"];
   }
 
   interface User extends DefaultUser {
     id?: string;
     role?: string;
+    whitelistDomain?: string[];
     accessToken?: string;
     refreshToken?: string;
     expiresIn?: number;
@@ -28,6 +30,7 @@ declare module "next-auth/jwt" {
   interface JWT {
     id?: string;
     role?: string;
+    whitelistDomain?: string[];
     accessToken?: string;
     refreshToken?: string;
     expiresIn?: number;

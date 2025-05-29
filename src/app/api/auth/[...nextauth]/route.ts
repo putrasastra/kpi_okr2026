@@ -76,6 +76,7 @@ const handler = NextAuth({
 
         user.accessToken = data.access_token;
         user.refreshToken = data.refresh_token;
+        user.whitelistDomain = data.user.whitelist_domains;
         user.id = data.user.id;
         user.name = data.user.username;
         user.email = data.user.email;
@@ -88,6 +89,7 @@ const handler = NextAuth({
         token.id = user.id;
         token.accessToken = user.accessToken;
         token.refreshToken = user.refreshToken;
+        token.whitelistDomain = user.whitelistDomain;
         token.expiresIn = user.expiresIn;
         token.role = user.role;
         token.expiresAt = user.expiresAt;
@@ -99,6 +101,7 @@ const handler = NextAuth({
       if (session.user) {
         session.user.id = token.id;
         session.user.role = token.role;
+        session.user.whitelistDomain = token.whitelistDomain;
       }
 
       session.accessToken = token.accessToken;
@@ -120,6 +123,7 @@ const handler = NextAuth({
         const { data } = refreshed.data;
 
         token.accessToken = data.access_token;
+        token.refreshToken = data.refresh_token;
         token.expiresIn = data.expires_in;
         token.expiresAt = data.expires_at;
 
