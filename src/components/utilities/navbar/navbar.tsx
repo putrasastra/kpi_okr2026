@@ -21,6 +21,7 @@ import {
   HiHome,
   HiMoon,
   HiOutlineLogout,
+  HiOutlineShoppingCart,
   HiOutlineTicket,
   HiSun,
 } from "react-icons/hi";
@@ -142,6 +143,20 @@ export function NavbarComponent() {
         <NavbarToggle className="ml-5 text-white hover:bg-blue-900" />
       </div>
       <NavbarCollapse>
+        <Link
+          href="/sales"
+          className={`relative flex items-center gap-2 px-2 py-3 ${
+            isActive("/sales")
+              ? "rounded-md bg-white/25 md:bg-transparent md:px-0 dark:bg-blue-700/25 md:dark:bg-transparent"
+              : ""
+          }`}
+        >
+          <HiOutlineShoppingCart className="h-5 w-5" />
+          Sales
+          {mounted && isActive("/sales") && (
+            <span className="absolute -bottom-2.5 hidden h-1 w-full rounded-full bg-white md:block" />
+          )}
+        </Link>
         <Link
           href="/ticket-category"
           className={`relative flex items-center gap-2 px-2 py-3 ${

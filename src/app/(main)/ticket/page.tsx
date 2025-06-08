@@ -21,7 +21,7 @@ import {
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { FaEye, FaPencilAlt, FaTrash } from "react-icons/fa";
+import { FaEye } from "react-icons/fa";
 import { FaFilter, FaTable } from "react-icons/fa6";
 import { HiCheckCircle, HiInformationCircle } from "react-icons/hi";
 import {
@@ -269,6 +269,9 @@ export default function TicketPage() {
     {
       header: "Subject",
       accessor: "subject",
+      cell: (item) => (
+        <div dangerouslySetInnerHTML={{ __html: item.subject.slice(0, 100) }} />
+      ),
     },
     {
       header: "Warehouse",
@@ -320,16 +323,16 @@ export default function TicketPage() {
               <FaEye className="h-3.5 w-3.5" />
             </button>
 
-            <button
+            {/* <button
               className="cursor-pointer rounded bg-green-50 p-1.5 text-green-500 transition-colors hover:bg-green-100 disabled:cursor-default disabled:opacity-50 dark:bg-gray-700 dark:hover:bg-gray-600"
               title="Edit"
               onClick={() => handleEditClick(item)}
               disabled={isLoading}
             >
               <FaPencilAlt className="h-3.5 w-3.5" />
-            </button>
+            </button> */}
 
-            <button
+            {/* <button
               className="cursor-pointer rounded bg-red-50 p-1.5 text-red-500 transition-colors hover:bg-red-100 disabled:cursor-default disabled:opacity-50 dark:bg-gray-700 dark:hover:bg-gray-600"
               title="Hapus"
               onClick={() => {
@@ -338,7 +341,7 @@ export default function TicketPage() {
               }}
             >
               <FaTrash className="h-3.5 w-3.5" />
-            </button>
+            </button> */}
           </div>
         );
       },

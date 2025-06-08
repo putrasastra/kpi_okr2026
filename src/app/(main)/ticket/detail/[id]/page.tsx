@@ -1,6 +1,7 @@
 "use client";
 
 import axiosInstance from "@/components/providers/axios-instance";
+import { TrackingModal } from "@/components/TrackingModal";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Modal, Spinner, Textarea } from "flowbite-react";
 import moment from "moment";
@@ -38,6 +39,8 @@ export default function TicketDetailPage() {
     number | null
   >(null);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const [isTrackingModalOpen, setIsTrackingModalOpen] = useState(false);
+  const [deliveryNumber, setDeliveryNumber] = useState("");
 
   const queryClient = useQueryClient();
   const chatEndRef = useRef<HTMLDivElement | null>(null);
@@ -277,7 +280,15 @@ export default function TicketDetailPage() {
               {statusLoading ? <Spinner size="sm" /> : "Reopen ticket"}
             </Button>
           )}
-          <Button className="flex-1 bg-blue-500 text-white hover:bg-blue-600">
+          <Button
+            className="flex-1 bg-blue-500 text-white hover:bg-blue-600"
+            onClick={() => {
+              if (data.delivery_number) {
+                setDeliveryNumber(data.delivery_number);
+                setIsTrackingModalOpen(true);
+              }
+            }}
+          >
             Tracking
           </Button>
         </div>
@@ -288,9 +299,10 @@ export default function TicketDetailPage() {
 
       {/* Main Chat Area */}
       <div className="order-2 mt-5 flex flex-1 flex-col md:mt-0 md:min-h-[calc(100vh-10rem)] lg:order-1">
-        <div className="bg-primary-500 rounded-t-lg px-4 py-4 text-lg font-bold text-white">
-          {data.subject || "Kendala pengiriman"}
-        </div>
+        <div
+          className="bg-primary-500 rounded-t-lg px-4 py-4 text-lg font-bold text-white"
+          dangerouslySetInnerHTML={{ __html: data.subject }}
+        ></div>
         <div className="max-h-[calc(50vh)] flex-1 space-y-4 overflow-y-auto bg-white p-4 dark:bg-gray-800">
           {data.messages.length === 0 ? (
             <div className="flex min-h-[calc(50vh-2rem)] flex-col items-center justify-center">
@@ -375,7 +387,12 @@ export default function TicketDetailPage() {
                         <span className="font-semibold">
                           {repliedMsg.created_by_name}:{" "}
                         </span>
-                        <span className="italic">{repliedMsg.message}</span>
+                        <div
+                          className="italic"
+                          dangerouslySetInnerHTML={{
+                            __html: repliedMsg.message,
+                          }}
+                        ></div>
                       </div>
                     )}
                     <div
@@ -402,7 +419,7 @@ export default function TicketDetailPage() {
                       title="Double click to reply"
                       style={{ cursor: "pointer" }}
                     >
-                      {msg.message}
+                      <div dangerouslySetInnerHTML={{ __html: msg.message }} />
                       <br />
                       <span
                         className={`text-xs ${
@@ -463,9 +480,17 @@ export default function TicketDetailPage() {
               <span className="break-words">
                 {replyTo.message.length > 100 ? (
                   <>
-                    {showFullMessage
-                      ? replyTo.message
-                      : replyTo.message.slice(0, 100) + "..."}
+                    {showFullMessage ? (
+                      <div
+                        dangerouslySetInnerHTML={{ __html: replyTo.message }}
+                      ></div>
+                    ) : (
+                      <div
+                        dangerouslySetInnerHTML={{
+                          __html: replyTo.message.slice(0, 100) + "...",
+                        }}
+                      ></div>
+                    )}
                     <button
                       type="button"
                       className="ml-2 shrink-0 text-xs text-blue-600 underline"
@@ -475,7 +500,9 @@ export default function TicketDetailPage() {
                     </button>
                   </>
                 ) : (
-                  replyTo.message
+                  <div
+                    dangerouslySetInnerHTML={{ __html: replyTo.message }}
+                  ></div>
                 )}
               </span>
             </div>
@@ -713,6 +740,12 @@ export default function TicketDetailPage() {
           </div>
         </div>
       </Modal>
+
+      <TrackingModal
+        isOpen={isTrackingModalOpen}
+        onClose={() => setIsTrackingModalOpen(false)}
+        deliveryNumber={deliveryNumber}
+      />
     </div>
   );
 }
