@@ -31,6 +31,11 @@ export async function middleware(request: NextRequest) {
       "message",
       "Kamu tidak memiliki akses ke halaman ini, silahkan login terlebih dahulu.",
     );
+
+    if (pathname === "/login" && isLocalhost) {
+      return NextResponse.next();
+    }
+
     return NextResponse.redirect(url);
   };
 

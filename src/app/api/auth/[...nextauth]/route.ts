@@ -4,6 +4,8 @@ import NextAuth from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
 
+const isLocalhost = process.env.NODE_ENV === "development";
+
 const handler = NextAuth({
   providers: [
     CredentialsProvider({
@@ -143,13 +145,15 @@ const handler = NextAuth({
 
   cookies: {
     sessionToken: {
-      name: "__Secure-next-auth.session-token",
+      name: isLocalhost
+        ? "next-auth.session-token"
+        : "__Secure-next-auth.session-token",
       options: {
         httpOnly: true,
-        sameSite: "none",
-        secure: true,
+        sameSite: isLocalhost ? "lax" : "none",
+        secure: isLocalhost ? false : true,
         path: "/",
-        domain: ".sastro.id",
+        domain: isLocalhost ? "localhost" : ".sastro.id",
       },
     },
   },
