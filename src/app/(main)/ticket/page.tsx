@@ -267,19 +267,19 @@ export default function TicketPage() {
       accessor: "category_name",
     },
     {
-      header: "Subject",
-      accessor: "subject",
-      cell: (item) => (
-        <div dangerouslySetInnerHTML={{ __html: item.subject.slice(0, 100) }} />
-      ),
-    },
-    {
       header: "Warehouse",
       accessor: "warehouse_code",
     },
     {
       header: "Delivery number",
       accessor: "delivery_number",
+    },
+    {
+      header: "Subject",
+      accessor: "subject",
+      cell: (item) => (
+        <div dangerouslySetInnerHTML={{ __html: item.subject.slice(0, 100) }} />
+      ),
     },
     {
       header: "Status",
