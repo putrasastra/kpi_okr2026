@@ -1,7 +1,7 @@
 import { getToken } from "next-auth/jwt";
 import { NextRequest, NextResponse } from "next/server";
 
-const protectedRoutes = ["/ticket", "/ticket-category", "/forbidden"];
+const protectedRoutes = ["/ticket", "/ticket-category", "/forbidden", "/sales"];
 const isLocalhost = process.env.NODE_ENV === "development";
 
 export async function middleware(request: NextRequest) {
@@ -82,6 +82,7 @@ export const config = {
   matcher: [
     "/((?!api/auth|_next/static|_next/image|favicon.ico).*)",
     "/ticket/:path*",
+    "/sales/:path*",
     "/ticket-category/:path*",
     "/login",
   ],
