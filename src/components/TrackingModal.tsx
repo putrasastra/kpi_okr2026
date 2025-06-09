@@ -1,3 +1,5 @@
+import { API_URLS } from "@/lib/api-urls";
+import axios from "axios";
 import { Modal } from "flowbite-react";
 import moment from "moment";
 import { useEffect, useState } from "react";
@@ -53,7 +55,7 @@ const TrackingTimeline = ({ details }: { details: TrackingDetail[] }) => {
               <div className="flex-1 space-y-1">
                 <p className="font-medium text-gray-900">{detail.desc}</p>
                 <p className="text-sm text-gray-500">
-                  {moment(detail.time).format("DD MMM YYYY HH:mm")}
+                  {moment(detail.time).format("DD-MM-YYYY HH:mm")}
                 </p>
                 {detail.note && (
                   <p className="text-sm text-gray-600">{detail.note}</p>
@@ -100,27 +102,17 @@ export const TrackingModal = ({
 
     setIsLoadingTracking(true);
     try {
-      const response = await fetch(
-        `https://api.ext.sastro.id/api/v1/tracking?delivery_number=${deliveryNumber}`,
+      const response = await axios.get(
+        API_URLS.BASE_URL + `/v1/tracking?delivery_number=${deliveryNumber}`,
         {
           headers: {
             accept: "application/json, text/plain, */*",
             authorization:
               "Basic TmpRMVlqVXhNalZtT0dJM1pHWmlPRFkxWW1GbU1tUm1ZakZtTm1ObU9EWTpPREEzTm1JM1pqUmpPV1l3TURobFl6YzNNRE5oTTJFd09USXhZbUZtTWpV",
-            "sec-ch-ua":
-              '"Google Chrome";v="137", "Chromium";v="137", "Not/A)Brand";v="24"',
-            "sec-ch-ua-mobile": "?0",
-            "sec-ch-ua-platform": '"macOS"',
-            "User-Agent":
-              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36",
-            Referer: "https://sastro.id/",
           },
         },
       );
-      const result = await response.json();
-      if (result.data) {
-        setTrackingData(result.data);
-      }
+      setTrackingData(response.data.data);
     } catch (error) {
       console.error("Error fetching tracking data:", error);
     } finally {
@@ -172,22 +164,42 @@ export const TrackingModal = ({
         ) : trackingData ? (
           <div className="space-y-6">
             {/* SLA Information */}
-            <div className="rounded-lg bg-gray-50 p-4">
+            <div className="rounded-lg bg-gray-50 p-4 dark:bg-gray-700">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-sm text-gray-500">SLA</p>
-                  <p className="font-medium">
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                    SLA
+                  </p>
+                  <p className="font-medium dark:text-gray-300">
                     {trackingData.sla_min} - {trackingData.sla_max} days
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-500">Created At</p>
-                  <p className="font-medium">
-                    {moment(trackingData.created_at).format(
-                      "DD MMM YYYY HH:mm",
-                    )}
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                    Created At
+                  </p>
+                  <p className="font-medium dark:text-gray-300">
+                    {moment(trackingData.created_at).format("DD-MM-YYYY HH:mm")}
                   </p>
                 </div>
+                {trackingData.wait_to_pickup_at &&
+                  trackingData.sla_min &&
+                  trackingData.sla_max && (
+                    <div className="col-span-2">
+                      <p className="text-sm text-gray-500 dark:text-gray-400">
+                        Estimated Delivered
+                      </p>
+                      <p className="font-medium dark:text-gray-300">
+                        {moment(trackingData.wait_to_pickup_at)
+                          .add(trackingData.sla_min, "days")
+                          .format("DD-MM-YYYY")}{" "}
+                        sampai{" "}
+                        {moment(trackingData.wait_to_pickup_at)
+                          .add(trackingData.sla_max, "days")
+                          .format("DD-MM-YYYY")}
+                      </p>
+                    </div>
+                  )}
               </div>
             </div>
 
