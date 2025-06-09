@@ -460,7 +460,6 @@ export default function TicketDetailPage() {
                       style={{ cursor: "pointer" }}
                     >
                       <div dangerouslySetInnerHTML={{ __html: msg.message }} />
-                      <br />
                       <span
                         className={`text-xs ${
                           isCurrentUser ? "text-gray-200" : "text-gray-500"

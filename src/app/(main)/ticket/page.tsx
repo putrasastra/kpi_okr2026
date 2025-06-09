@@ -394,7 +394,7 @@ export default function TicketPage() {
         <>
           <span>{item.created_by}</span>
           <br />
-          <span>{moment(item.updated_at).format("DD-MM-YYYY hh:mm")}</span>
+          <span>{moment(item.updated_at).format("DD-MM-YYYY HH:mm")}</span>
         </>
       ),
     },
