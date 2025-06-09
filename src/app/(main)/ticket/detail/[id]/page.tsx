@@ -625,6 +625,29 @@ export default function TicketDetailPage() {
           >
             <span className="text-xl font-bold">&times;</span>
           </button>
+          <button
+            onClick={async () => {
+              if (selectedImage) {
+                try {
+                  const response = await fetch(selectedImage);
+                  const blob = await response.blob();
+                  const url = window.URL.createObjectURL(blob);
+                  const link = document.createElement("a");
+                  link.href = url;
+                  link.download = selectedImage.split("/").pop() || "image";
+                  document.body.appendChild(link);
+                  link.click();
+                  document.body.removeChild(link);
+                  window.URL.revokeObjectURL(url);
+                } catch (error) {
+                  console.error("Error downloading image:", error);
+                }
+              }
+            }}
+            className="absolute top-4 right-20 z-10 rounded-full bg-blue-500 p-2 px-5 text-white hover:bg-blue-600"
+          >
+            Download
+          </button>
         </div>
       </Modal>
 
