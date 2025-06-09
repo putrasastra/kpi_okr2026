@@ -11,6 +11,7 @@ const DataTableComponent: React.FC<DataTableProps> = ({
   showNumbering = false,
   currentPage = 1,
   pageSize = 10,
+  onRowClick,
 }) => {
   return (
     <div>
@@ -58,7 +59,12 @@ const DataTableComponent: React.FC<DataTableProps> = ({
                 data.map((item, rowIndex) => (
                   <tr
                     key={rowIndex}
-                    className="border-b border-gray-100 dark:border-gray-600"
+                    className={`border-b border-gray-100 dark:border-gray-600 ${
+                      onRowClick
+                        ? "cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700"
+                        : ""
+                    } ${item.is_open != undefined && !item.is_open ? "bg-blue-50 dark:bg-blue-900" : ""}`}
+                    onClick={() => onRowClick && onRowClick(item)}
                   >
                     {/* Add the row number if showNumbering is true */}
                     {showNumbering && (
@@ -99,7 +105,12 @@ const DataTableComponent: React.FC<DataTableProps> = ({
               data.map((item, index) => (
                 <div
                   key={index}
-                  className="rounded-lg border border-gray-200 p-4"
+                  className={`rounded-lg border border-gray-200 p-4 ${
+                    onRowClick
+                      ? "cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700"
+                      : ""
+                  } ${!item.is_open ? "bg-blue-100 dark:bg-blue-900" : ""}`}
+                  onClick={() => onRowClick && onRowClick(item)}
                 >
                   <div className="grid grid-cols-2 gap-2 text-sm">
                     {/* Add the row number if showNumbering is true */}

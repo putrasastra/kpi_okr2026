@@ -172,6 +172,20 @@ export function NavbarComponent() {
           )}
         </Link>
         <Link
+          href="/ticket-invalid-category"
+          className={`relative flex items-center gap-2 px-2 py-3 ${
+            isActive("/ticket-invalid-category")
+              ? "rounded-md bg-white/25 md:bg-transparent md:px-0 dark:bg-blue-700/25 md:dark:bg-transparent"
+              : ""
+          }`}
+        >
+          <HiOutlineTicket className="h-5 w-5" />
+          Kategori Invalid Ticket
+          {mounted && isActive("/ticket-invalid-category") && (
+            <span className="absolute -bottom-2.5 hidden h-1 w-full rounded-full bg-white md:block" />
+          )}
+        </Link>
+        <Link
           href="/ticket"
           className={`relative flex items-center gap-2 px-2 py-3 ${
             isActive("/ticket")

@@ -28,6 +28,7 @@ import { HiCheckCircle, HiInformationCircle } from "react-icons/hi";
 import {
   MdAdminPanelSettings,
   MdCheckCircle,
+  MdOutlineTimelapse,
   MdPending,
   MdPendingActions,
   MdPerson,
@@ -42,6 +43,7 @@ interface TicketSummary {
   total_on_progress: number;
   total_closed: number;
   total_reopen: number;
+  total_invalid: number;
   total_need_user_response: number;
   total_need_admin_response: number;
 }
@@ -338,6 +340,13 @@ export default function TicketPage() {
     {
       header: "Delivery number",
       accessor: "delivery_number",
+      cell: (item) => (
+        <>
+          <span>{item.delivery_number}</span>
+          <br />
+          <span>{item.status_delivery_number}</span>
+        </>
+      ),
     },
     {
       header: "Subject",
@@ -380,7 +389,7 @@ export default function TicketPage() {
         <>
           <span>{item.created_by}</span>
           <br />
-          <span>{moment(item.created_at).format("DD-MM-YYYY hh:mm")}</span>
+          <span>{moment(item.updated_at).format("DD-MM-YYYY hh:mm")}</span>
         </>
       ),
     },
@@ -551,7 +560,7 @@ export default function TicketPage() {
           </div>
         </div>
       </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div
           className="cursor-pointer rounded-lg border border-gray-200 bg-white p-4 shadow-sm transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700"
           onClick={() =>
@@ -573,6 +582,31 @@ export default function TicketPage() {
             </div>
             <div className="rounded-full bg-purple-100 p-3 dark:bg-purple-900">
               <MdReplay className="h-6 w-6 text-purple-500 dark:text-purple-300" />
+            </div>
+          </div>
+        </div>
+
+        <div
+          className="cursor-pointer rounded-lg border border-gray-200 bg-white p-4 shadow-sm transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700"
+          onClick={() =>
+            handleFilterChange({
+              ...filters,
+              status: [9],
+              lastMessageByRole: [],
+            })
+          }
+        >
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                Invalid
+              </p>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                {summaryData?.total_invalid || 0}
+              </p>
+            </div>
+            <div className="rounded-full bg-red-100 p-3 dark:bg-red-900">
+              <MdOutlineTimelapse className="h-6 w-6 text-red-500 dark:text-red-300" />
             </div>
           </div>
         </div>
@@ -659,6 +693,19 @@ export default function TicketPage() {
           showNumbering={true}
           pageSize={pageSize}
           currentPage={currentPage}
+          onRowClick={async (item) => {
+            if (!item.is_open) {
+              try {
+                await axiosInstance.get(`/secure/v1/ticketing/open/${item.id}`);
+                queryClient.invalidateQueries({
+                  queryKey: ["ticket-category"],
+                });
+              } catch (err) {
+                setError("Failed to open ticket. Please try again.");
+              }
+            }
+            router.push(`/ticket/detail/${item.id}`);
+          }}
         />
 
         <PaginationComponent

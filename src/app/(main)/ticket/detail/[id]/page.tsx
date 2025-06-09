@@ -2,8 +2,9 @@
 
 import axiosInstance from "@/components/providers/axios-instance";
 import { TrackingModal } from "@/components/TrackingModal";
+import { getAllTicketInvalidCategories } from "@/services/ticket-invalid-category/ticket-category-service";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Alert, Button, Modal, Spinner, Textarea } from "flowbite-react";
+import { Alert, Button, Label, Modal, Spinner, Textarea } from "flowbite-react";
 import moment from "moment";
 import { useSession } from "next-auth/react";
 import { useParams, useRouter } from "next/navigation";
@@ -41,6 +42,11 @@ export default function TicketDetailPage() {
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isTrackingModalOpen, setIsTrackingModalOpen] = useState(false);
   const [deliveryNumber, setDeliveryNumber] = useState("");
+  const [isInvalidModalOpen, setIsInvalidModalOpen] = useState(false);
+  const [selectedInvalidCategory, setSelectedInvalidCategory] = useState<
+    number | null
+  >(null);
+  const [isSubmittingInvalid, setIsSubmittingInvalid] = useState(false);
 
   const queryClient = useQueryClient();
   const chatEndRef = useRef<HTMLDivElement | null>(null);
@@ -55,6 +61,11 @@ export default function TicketDetailPage() {
       return res.data.data;
     },
     enabled: !!id && !!session?.user?.id,
+  });
+
+  const { data: invalidCategories } = useQuery({
+    queryKey: ["ticket-invalid-categories"],
+    queryFn: getAllTicketInvalidCategories,
   });
 
   useEffect(() => {
@@ -195,6 +206,28 @@ export default function TicketDetailPage() {
     }
   }
 
+  const handleInvalidSubmit = async () => {
+    if (!selectedInvalidCategory) return;
+
+    setIsSubmittingInvalid(true);
+    try {
+      await axiosInstance.put(`/secure/v1/ticketing/update-invalid`, {
+        ticket_id: parseInt(id as string),
+        invalid_category_id: selectedInvalidCategory,
+      });
+      setIsInvalidModalOpen(false);
+      setSelectedInvalidCategory(null);
+      queryClient.invalidateQueries({
+        queryKey: ["ticket-detail", id, session?.user?.id],
+      });
+      setStatusSuccess("Ticket marked as invalid successfully");
+    } catch (err) {
+      setStatusError("Failed to mark ticket as invalid. Please try again.");
+    } finally {
+      setIsSubmittingInvalid(false);
+    }
+  };
+
   return (
     <div className="flex flex-col gap-x-5 bg-gray-100 lg:flex-row lg:items-start dark:bg-gray-900">
       {/* Sidebar Summary */}
@@ -292,6 +325,13 @@ export default function TicketDetailPage() {
             Tracking
           </Button>
         </div>
+
+        <Button
+          className="mb-2 w-full bg-yellow-500 text-white hover:bg-yellow-600"
+          onClick={() => setIsInvalidModalOpen(true)}
+        >
+          Invalid ticket
+        </Button>
         <Button className="w-full" color="gray" onClick={() => router.back()}>
           Kembali
         </Button>
@@ -759,6 +799,63 @@ export default function TicketDetailPage() {
               disabled={statusLoading}
             >
               {statusLoading ? <Spinner size="sm" /> : "Ya, Lanjutkan"}
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      <Modal
+        show={isInvalidModalOpen}
+        onClose={() => {
+          setIsInvalidModalOpen(false);
+          setSelectedInvalidCategory(null);
+        }}
+        size="md"
+        dismissible
+      >
+        <div className="p-6">
+          <h3 className="mb-4 text-lg font-medium">Mark Ticket as Invalid</h3>
+          <div className="mb-6">
+            <Label htmlFor="invalidCategory">Select Invalid Category</Label>
+            <select
+              id="invalidCategory"
+              className="mt-2 block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 dark:focus:border-blue-500 dark:focus:ring-blue-500"
+              value={selectedInvalidCategory || ""}
+              onChange={(e) =>
+                setSelectedInvalidCategory(Number(e.target.value))
+              }
+            >
+              <option value="">Select a category</option>
+              {invalidCategories?.data?.map((category: any) => (
+                <option key={category.id} value={category.id}>
+                  {category.title}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button
+              color="gray"
+              onClick={() => {
+                setIsInvalidModalOpen(false);
+                setSelectedInvalidCategory(null);
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              color="warning"
+              onClick={handleInvalidSubmit}
+              disabled={!selectedInvalidCategory || isSubmittingInvalid}
+            >
+              {isSubmittingInvalid ? (
+                <div className="flex items-center">
+                  <Spinner size="sm" />
+                  <span className="ml-2">Submitting...</span>
+                </div>
+              ) : (
+                "Submit"
+              )}
             </Button>
           </div>
         </div>

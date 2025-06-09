@@ -13,4 +13,5 @@ export interface DataTableProps {
   showNumbering?: boolean;
   currentPage?: number;
   pageSize?: number;
+  onRowClick?: (item: any) => void;
 }
