@@ -136,6 +136,7 @@ export default function TicketPage() {
     { value: 1, label: "On Progress" },
     { value: 2, label: "Reopened" },
     { value: 3, label: "Closed" },
+    { value: 9, label: "Invalid" },
   ];
 
   const roleOptions: RoleOption[] = [
@@ -368,7 +369,9 @@ export default function TicketPage() {
                   ? "text-blue-500"
                   : item.status == 2
                     ? "text-green-500"
-                    : "text-red-500"
+                    : item.status == 9
+                      ? "text-red-600"
+                      : "text-red-500"
             }`}
           >
             {item.status == 0
@@ -377,7 +380,9 @@ export default function TicketPage() {
                 ? "On Progress"
                 : item.status == 2
                   ? "Reopen"
-                  : "Closed"}
+                  : item.status == 9
+                    ? "Invalid"
+                    : "Closed"}
           </span>
         );
       },
