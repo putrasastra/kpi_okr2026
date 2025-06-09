@@ -156,7 +156,7 @@ export const TrackingModal = ({
           </svg>
         </button>
       </div>
-      <div className="p-6">
+      <div className="max-h-[100vh] overflow-y-auto p-6">
         {isLoadingTracking ? (
           <div className="flex items-center justify-center py-8">
             <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent"></div>
