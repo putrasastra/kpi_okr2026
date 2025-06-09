@@ -628,53 +628,48 @@ export default function TicketPage() {
         </div>
       </div>
 
-      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-        <div className="flex items-center gap-2">
-          <FaTable className="text-primary-500 transition-colors duration-200 dark:text-gray-100" />
-          <h1 className="text-lg font-medium transition-colors duration-200 dark:text-gray-100">
-            Data ticket
-          </h1>
-        </div>
-        <div className="flex items-center gap-2">
-          {(filters.status.length > 0 ||
-            filters.lastMessageByRole.length > 0) && (
-            <Button color="gray" onClick={handleResetFilters}>
-              Reset Filter
+      <div className="space-y-2 rounded-lg bg-white p-4 shadow-md transition-all duration-300 ease-in-out dark:bg-gray-800">
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+          <div className="flex items-center gap-2">
+            <FaTable className="text-primary-500 transition-colors duration-200 dark:text-gray-100" />
+            <h1 className="text-lg font-medium transition-colors duration-200 dark:text-gray-100">
+              Data ticket
+            </h1>
+          </div>
+          <div className="flex items-center gap-2">
+            {(filters.status.length > 0 ||
+              filters.lastMessageByRole.length > 0) && (
+              <Button color="gray" onClick={handleResetFilters}>
+                Reset Filter
+              </Button>
+            )}
+            <Button color="gray" onClick={() => setIsFilterModalOpen(true)}>
+              <FaFilter className="mr-2 h-3.5 w-3.5" />
+              Filter
             </Button>
-          )}
-          <Button color="gray" onClick={() => setIsFilterModalOpen(true)}>
-            <FaFilter className="mr-2 h-3.5 w-3.5" />
-            Filter
-          </Button>
-          {/* <Button
-            className="bg-primary-500"
-            onClick={() => setIsCreateModalOpen(true)}
-          >
-            <FaPlus className="h-3.5 w-3.5" />
-            Tambah ticket
-          </Button> */}
+          </div>
         </div>
+
+        <DataTableComponent
+          data={data?.data?.data}
+          columns={columns}
+          isPending={isPending}
+          isError={isError}
+          refetch={refetch}
+          showNumbering={true}
+          pageSize={pageSize}
+          currentPage={currentPage}
+        />
+
+        <PaginationComponent
+          currentPage={currentPage}
+          totalPages={data?.data?.pagination?.total_pages || 0}
+          totalData={data?.data?.pagination?.total_records || 0}
+          pageSize={pageSize}
+          onPageChange={onPageChange}
+          onPageSizeChange={onPageSizeChange}
+        />
       </div>
-
-      <DataTableComponent
-        data={data?.data?.data}
-        columns={columns}
-        isPending={isPending}
-        isError={isError}
-        refetch={refetch}
-        showNumbering={true}
-        pageSize={pageSize}
-        currentPage={currentPage}
-      />
-
-      <PaginationComponent
-        currentPage={currentPage}
-        totalPages={data?.data?.pagination?.total_pages || 0}
-        totalData={data?.data?.pagination?.total_records || 0}
-        pageSize={pageSize}
-        onPageChange={onPageChange}
-        onPageSizeChange={onPageSizeChange}
-      />
 
       <FilterModal
         isOpen={isFilterModalOpen}

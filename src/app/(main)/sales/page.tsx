@@ -328,12 +328,15 @@ export default function SalesPage() {
         show={isFilterModalOpen}
         onClose={() => setIsFilterModalOpen(false)}
         size="xl"
+        className="dark:bg-gray-800"
       >
-        <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-          <h3 className="text-lg font-semibold text-gray-900">Filters</h3>
+        <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4 dark:border-gray-700">
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+            Filters
+          </h3>
           <button
             onClick={() => setIsFilterModalOpen(false)}
-            className="text-gray-400 hover:text-gray-500"
+            className="text-gray-400 hover:text-gray-500 dark:text-gray-500 dark:hover:text-gray-400"
           >
             <svg
               className="h-5 w-5"
@@ -354,7 +357,7 @@ export default function SalesPage() {
           <div className="space-y-4">
             {/* Status Multi-Select */}
             <div>
-              <label className="mb-1 text-sm font-medium text-gray-700">
+              <label className="mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
                 Filter by status
               </label>
               <div className="flex flex-col gap-2">
@@ -376,9 +379,9 @@ export default function SalesPage() {
                           return { ...prev, status: newStatus };
                         });
                       }}
-                      className="h-4 w-4 rounded border-gray-300 accent-blue-600 focus:ring-blue-500"
+                      className="h-4 w-4 rounded border-gray-300 accent-blue-600 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700"
                     />
-                    <span className="text-sm text-gray-700">
+                    <span className="text-sm text-gray-700 dark:text-gray-300">
                       {option.label}
                     </span>
                   </label>
@@ -422,7 +425,7 @@ export default function SalesPage() {
                   className={`rounded-full border px-4 py-1 text-sm transition-all duration-200 ease-in-out ${
                     selectedFilter === f.value
                       ? "border-blue-600 bg-blue-600 text-white"
-                      : "border-gray-300 bg-white text-gray-700 hover:border-blue-600 hover:text-blue-600"
+                      : "border-gray-300 bg-white text-gray-700 hover:border-blue-600 hover:text-blue-600 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:border-blue-500 dark:hover:text-blue-400"
                   }`}
                   onClick={() => {
                     setSelectedFilter(f.value);
@@ -447,7 +450,7 @@ export default function SalesPage() {
                   className={`ml-1 rounded-full border px-4 py-1 text-sm transition-all duration-200 ease-in-out ${
                     filterState.status.includes(option.value)
                       ? "border-green-600 bg-green-600 text-white"
-                      : "border-gray-300 bg-white text-gray-700 hover:border-green-600 hover:text-green-600"
+                      : "border-gray-300 bg-white text-gray-700 hover:border-green-600 hover:text-green-600 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:border-green-500 dark:hover:text-green-400"
                   }`}
                   onClick={() => {
                     setFilterState((prev) => {
@@ -468,7 +471,7 @@ export default function SalesPage() {
             <div className="flex flex-wrap items-center gap-3">
               <div className="relative">
                 <select
-                  className="appearance-none rounded-lg border border-gray-300 bg-white px-4 py-2 pr-8 text-sm transition-all duration-200 ease-in-out focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className="appearance-none rounded-lg border border-gray-300 bg-white px-4 py-2 pr-8 text-sm transition-all duration-200 ease-in-out focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300"
                   value={rowCount}
                   onChange={(e) => {
                     const newRowCount = Number(e.target.value);
@@ -485,7 +488,7 @@ export default function SalesPage() {
                     </option>
                   ))}
                 </select>
-                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700 dark:text-gray-300">
                   <svg className="h-4 w-4 fill-current" viewBox="0 0 20 20">
                     <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
                   </svg>
@@ -495,7 +498,7 @@ export default function SalesPage() {
                 <input
                   type="text"
                   placeholder="Search delivery number, invoice, customer"
-                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 pl-10 text-sm transition-all duration-200 ease-in-out focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 pl-10 text-sm transition-all duration-200 ease-in-out focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:placeholder-gray-400"
                   value={filterState.data}
                   onFocus={() => {
                     setAdvancedFields(["delivery_number"]);
@@ -507,7 +510,7 @@ export default function SalesPage() {
                 />
                 <div className="absolute inset-y-0 left-0 flex items-center pl-3">
                   <svg
-                    className="h-5 w-5 text-gray-400"
+                    className="h-5 w-5 text-gray-400 dark:text-gray-500"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -521,24 +524,21 @@ export default function SalesPage() {
                   </svg>
                 </div>
               </div>
-              {/* <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
-              Export
-            </Button> */}
             </div>
           </div>
-          <div className="max-h-[600px] overflow-auto rounded-lg border border-gray-200 shadow">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+          <div className="max-h-[600px] overflow-auto rounded-lg border border-gray-200 shadow dark:border-gray-700">
+            <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+              <thead className="bg-gray-50 dark:bg-gray-700">
                 <tr>
                   <th
                     scope="col"
-                    className="sticky left-0 z-10 bg-gray-50 px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-700 uppercase"
+                    className="sticky left-0 z-10 bg-gray-50 px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-700 uppercase dark:bg-gray-700 dark:text-gray-300"
                   >
                     No
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-700 uppercase"
+                    className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-700 uppercase dark:text-gray-300"
                   >
                     <div className="flex items-center gap-1">
                       <span>Order No</span>
@@ -559,31 +559,31 @@ export default function SalesPage() {
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-700 uppercase"
+                    className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-700 uppercase dark:text-gray-300"
                   >
                     Awb
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-700 uppercase"
+                    className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-700 uppercase dark:text-gray-300"
                   >
                     Detail
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-700 uppercase"
+                    className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-700 uppercase dark:text-gray-300"
                   >
                     Ringkasan
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-700 uppercase"
+                    className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-700 uppercase dark:text-gray-300"
                   >
                     Modified At
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200 bg-white">
+              <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800">
                 {isLoading ? (
                   <tr>
                     <td colSpan={11} className="py-4 text-center">
@@ -616,30 +616,30 @@ export default function SalesPage() {
                   flatData.map((item, index) => (
                     <tr
                       key={item.id}
-                      className="align-middle transition-colors duration-200 ease-in-out hover:bg-gray-50"
+                      className="align-middle transition-colors duration-200 ease-in-out hover:bg-gray-50 dark:hover:bg-gray-700"
                     >
-                      <td className="sticky left-0 z-10 bg-white px-6 py-4 text-sm text-gray-900">
+                      <td className="sticky left-0 z-10 bg-white px-6 py-4 text-sm text-gray-900 dark:bg-gray-800 dark:text-gray-300">
                         {index + 1}
                       </td>
                       {/* Order Info */}
-                      <td className="px-6 py-4 text-sm text-gray-700">
+                      <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-300">
                         <div>{item.id}</div>
                         <div>{item.order_no}</div>
-                        <div className="text-xs text-gray-400">
+                        <div className="text-xs text-gray-400 dark:text-gray-500">
                           #{item.invoice_no}
                         </div>
-                        <div className="text-xs text-gray-400">
+                        <div className="text-xs text-gray-400 dark:text-gray-500">
                           {formatDate(item.order_date)}
                         </div>
                       </td>
                       {/* Customer & Status */}
-                      <td className="px-6 py-4 text-sm text-gray-700">
+                      <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-300">
                         <div className="flex items-center gap-1">
                           <a
                             href={`https://wa.me/62${item.customer_phone.replace(/^0+/, "62")}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center gap-x-1.5 text-green-600 hover:text-green-700"
+                            className="flex items-center gap-x-1.5 text-green-600 hover:text-green-700 dark:text-green-400 dark:hover:text-green-300"
                           >
                             <svg
                               className="h-4 w-4"
@@ -648,14 +648,14 @@ export default function SalesPage() {
                             >
                               <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.273-.099-.471-.148-.669.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.149-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.447-.52.151-.174.2-.298.3-.497.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.5-.669-.51-.173-.007-.372-.009-.571-.009-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.099 3.2 5.077 4.363.71.306 1.263.489 1.695.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.288.173-1.413z" />
                             </svg>
-                            <span className="font-semibold text-green-600">
+                            <span className="font-semibold text-green-600 dark:text-green-400">
                               {item.customer_name}
                             </span>
                           </a>
                         </div>
                         <div className="flex items-center gap-2">
                           <span
-                            className="cursor-pointer hover:text-blue-600"
+                            className="cursor-pointer hover:text-blue-600 dark:hover:text-blue-400"
                             onClick={() => {
                               if (item.delivery_number) {
                                 setSelectedDeliveryNumber(item.delivery_number);
@@ -667,7 +667,7 @@ export default function SalesPage() {
                           </span>
                           {item.delivery_number && (
                             <span
-                              className={`flex cursor-pointer items-center justify-center rounded text-gray-700 transition-all duration-200 ease-in-out hover:bg-blue-100 hover:text-blue-700 ${copiedId === item.id ? "border-green-300 bg-green-100 text-green-700" : ""}`}
+                              className={`flex cursor-pointer items-center justify-center rounded text-gray-700 transition-all duration-200 ease-in-out hover:bg-blue-100 hover:text-blue-700 dark:text-gray-300 dark:hover:bg-blue-900 dark:hover:text-blue-300 ${copiedId === item.id ? "border-green-300 bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300" : ""}`}
                               onClick={async () => {
                                 await navigator.clipboard.writeText(
                                   item.delivery_number,
@@ -685,23 +685,23 @@ export default function SalesPage() {
                             </span>
                           )}
                         </div>
-                        <div className="text-xs text-gray-400">
+                        <div className="text-xs text-gray-400 dark:text-gray-500">
                           {item.status_desc && (
                             <span
                               className={`inline-block rounded px-2 py-0.5 text-xs font-semibold ${
                                 item.status_desc === "On Delivery"
-                                  ? "bg-green-100 text-green-800"
+                                  ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
                                   : item.status_desc === "Paket terkendala"
-                                    ? "bg-red-100 text-red-800"
+                                    ? "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
                                     : item.status_desc === "Retur Terkunci"
-                                      ? "bg-red-800 text-white"
+                                      ? "bg-red-800 text-white dark:bg-red-900 dark:text-red-100"
                                       : item.status_desc === "Confirmed"
-                                        ? "bg-yellow-100 text-yellow-800"
+                                        ? "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
                                         : item.status_desc == "PAID"
-                                          ? "bg-purple-800 text-white"
+                                          ? "bg-purple-800 text-white dark:bg-purple-900 dark:text-purple-100"
                                           : item.status_desc == "Retur Selesai"
-                                            ? "bg-cyan-800 text-white"
-                                            : "bg-gray-100 text-gray-800"
+                                            ? "bg-cyan-800 text-white dark:bg-cyan-900 dark:text-cyan-100"
+                                            : "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
                               }`}
                             >
                               {item.status_desc}
@@ -710,33 +710,33 @@ export default function SalesPage() {
                         </div>
                       </td>
                       {/* Shipping Info */}
-                      <td className="px-6 py-4 text-sm text-gray-700">
+                      <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-300">
                         <div>{item.expedition_name}</div>
-                        <div className="text-xs text-gray-400">
+                        <div className="text-xs text-gray-400 dark:text-gray-500">
                           {item.customer_name}
                         </div>
-                        <div className="text-xs text-gray-400">
+                        <div className="text-xs text-gray-400 dark:text-gray-500">
                           {item.customer_city}
                         </div>
-                        <div className="text-xs text-gray-400">
+                        <div className="text-xs text-gray-400 dark:text-gray-500">
                           {item.remark}
                         </div>
                       </td>
                       {/* Grand Total */}
-                      <td className="px-6 py-4 text-sm text-gray-700">
+                      <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-300">
                         <div>
                           Total item:{" "}
                           <span className="font-semibold">
                             {formatCurrency(item.item_amount)}
                           </span>
                         </div>
-                        <div className="text-xs text-gray-400">
+                        <div className="text-xs text-gray-400 dark:text-gray-500">
                           Biaya tambahan: {formatCurrency(item.add_amount_cost)}
                         </div>
-                        <div className="text-xs text-gray-400">
+                        <div className="text-xs text-gray-400 dark:text-gray-500">
                           Ongkir: {formatCurrency(item.delivery_fee)}
                         </div>
-                        <div className="text-xs text-gray-400">
+                        <div className="text-xs text-gray-400 dark:text-gray-500">
                           Discount:{" "}
                           {formatCurrency(
                             item.discount_ongkir +
@@ -744,7 +744,7 @@ export default function SalesPage() {
                               item.total_discount,
                           )}
                         </div>
-                        <div className="font-bold text-green-600">
+                        <div className="font-bold text-green-600 dark:text-green-400">
                           Grand total:{" "}
                           {formatCurrency(
                             item.total_amount -
@@ -756,7 +756,7 @@ export default function SalesPage() {
                         </div>
                       </td>
 
-                      <td className="px-6 py-4 text-sm text-gray-700">
+                      <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-300">
                         {item.modified_by} <br />
                         {moment(item.modified_at).format("DD-mm-yyyy hh:ss")}
                       </td>
@@ -800,7 +800,7 @@ export default function SalesPage() {
             </table>
           </div>
           <div className="mt-4 flex items-center justify-between">
-            <div className="text-sm text-gray-700">
+            <div className="text-sm text-gray-700 dark:text-gray-300">
               Showing {flatData.length} results
             </div>
           </div>
@@ -808,7 +808,7 @@ export default function SalesPage() {
         {showGoToTop && (
           <button
             onClick={scrollToTop}
-            className="fixed right-8 bottom-8 rounded-full bg-blue-600 p-3 text-white shadow-lg transition-all duration-200 ease-in-out hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none"
+            className="fixed right-8 bottom-8 rounded-full bg-blue-600 p-3 text-white shadow-lg transition-all duration-200 ease-in-out hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none dark:bg-blue-500 dark:hover:bg-blue-600"
             aria-label="Go to top"
           >
             <svg
@@ -831,15 +831,16 @@ export default function SalesPage() {
           onClose={() => setIsSearchModalOpen(false)}
           dismissible
           size="md"
+          className="dark:bg-gray-800"
         >
           <div className="px-0 py-0 sm:px-0 sm:py-0">
-            <div className="mx-auto w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-gray-900">
+            <div className="mx-auto w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-gray-800">
               <div className="flex items-center justify-between border-b border-gray-200 px-6 pt-6 pb-2 dark:border-gray-700">
                 <h3 className="text-xl font-bold text-gray-900 dark:text-white">
                   Pencarian
                 </h3>
                 <button
-                  className="rounded-full p-1 text-gray-400 transition-colors hover:text-gray-700 focus:outline-none dark:hover:text-white"
+                  className="rounded-full p-1 text-gray-400 transition-colors hover:text-gray-700 focus:outline-none dark:text-gray-500 dark:hover:text-gray-300"
                   onClick={() => setIsSearchModalOpen(false)}
                   aria-label="Close"
                 >
@@ -861,13 +862,13 @@ export default function SalesPage() {
               <div className="w-full px-6 pt-4 pb-6">
                 <div className="mb-6 grid w-full grid-cols-2 gap-x-2">
                   <button
-                    className={`rounded-lg px-6 py-2 font-medium transition-all duration-200 ease-in-out focus:outline-none ${searchTab === "simple" ? "bg-blue-700 text-white shadow" : "bg-gray-100 text-gray-700 hover:bg-blue-100"}`}
+                    className={`rounded-lg px-6 py-2 font-medium transition-all duration-200 ease-in-out focus:outline-none ${searchTab === "simple" ? "bg-blue-700 text-white shadow dark:bg-blue-600" : "bg-gray-100 text-gray-700 hover:bg-blue-100 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"}`}
                     onClick={() => setSearchTab("simple")}
                   >
                     Simple Search
                   </button>
                   <button
-                    className={`rounded-lg px-6 py-2 font-medium transition-all duration-200 ease-in-out focus:outline-none ${searchTab === "advanced" ? "bg-blue-700 text-white shadow" : "bg-gray-100 text-gray-700 hover:bg-blue-100"}`}
+                    className={`rounded-lg px-6 py-2 font-medium transition-all duration-200 ease-in-out focus:outline-none ${searchTab === "advanced" ? "bg-blue-700 text-white shadow dark:bg-blue-600" : "bg-gray-100 text-gray-700 hover:bg-blue-100 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"}`}
                     onClick={() => setSearchTab("advanced")}
                   >
                     Advanced Search
@@ -881,7 +882,7 @@ export default function SalesPage() {
                     <input
                       type="text"
                       placeholder="Search delivery number, invoice, customer"
-                      className="mb-6 w-full rounded-lg border border-gray-300 bg-gray-50 px-4 py-3 text-base text-gray-900 transition-all duration-200 ease-in-out focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:bg-gray-800 dark:text-white"
+                      className="mb-6 w-full rounded-lg border border-gray-300 bg-gray-50 px-4 py-3 text-base text-gray-900 transition-all duration-200 ease-in-out focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:placeholder-gray-400"
                       value={advancedInput}
                       onChange={(e) => setAdvancedInput(e.target.value)}
                     />
@@ -896,7 +897,7 @@ export default function SalesPage() {
                       {fieldOptions.map((field) => (
                         <label
                           key={field.value}
-                          className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 transition-colors hover:bg-blue-50 dark:hover:bg-gray-800"
+                          className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 transition-colors hover:bg-blue-50 dark:hover:bg-gray-700"
                         >
                           <input
                             type="checkbox"
@@ -908,9 +909,9 @@ export default function SalesPage() {
                                   : [...prev, field.value],
                               );
                             }}
-                            className="h-4 w-4 rounded border-gray-300 accent-blue-600 focus:ring-blue-500"
+                            className="h-4 w-4 rounded border-gray-300 accent-blue-600 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700"
                           />
-                          <span className="text-sm text-gray-700 dark:text-gray-200">
+                          <span className="text-sm text-gray-700 dark:text-gray-300">
                             {field.label}
                           </span>
                         </label>
@@ -918,7 +919,7 @@ export default function SalesPage() {
                     </div>
                     <textarea
                       placeholder="Enter data, separated by comma or new line"
-                      className="mb-3 w-full rounded-lg border border-gray-300 bg-gray-50 px-4 py-3 text-base text-gray-900 transition-all duration-200 ease-in-out focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:bg-gray-800 dark:text-white"
+                      className="mb-3 w-full rounded-lg border border-gray-300 bg-gray-50 px-4 py-3 text-base text-gray-900 transition-all duration-200 ease-in-out focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:placeholder-gray-400"
                       value={advancedInput}
                       onChange={handleAdvancedInput}
                       rows={4}
@@ -930,13 +931,13 @@ export default function SalesPage() {
                 )}
                 <div className="mt-2 flex w-full justify-end gap-3">
                   <button
-                    className="rounded-lg bg-gray-100 px-6 py-2 font-medium text-gray-800 transition-all duration-200 ease-in-out hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+                    className="rounded-lg bg-gray-100 px-6 py-2 font-medium text-gray-800 transition-all duration-200 ease-in-out hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600"
                     onClick={() => setIsSearchModalOpen(false)}
                   >
                     Batal
                   </button>
                   <button
-                    className="rounded-lg bg-blue-700 px-6 py-2 font-medium text-white shadow transition-all duration-200 ease-in-out hover:bg-blue-800"
+                    className="rounded-lg bg-blue-700 px-6 py-2 font-medium text-white shadow transition-all duration-200 ease-in-out hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-700"
                     onClick={() => {
                       setIsSearchModalOpen(false);
                       setFilterState((prev) => ({
