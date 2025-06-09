@@ -699,7 +699,9 @@ export default function SalesPage() {
                                         ? "bg-yellow-100 text-yellow-800"
                                         : item.status_desc == "PAID"
                                           ? "bg-purple-800 text-white"
-                                          : "bg-gray-100 text-gray-800"
+                                          : item.status_desc == "Retur Selesai"
+                                            ? "bg-cyan-800 text-white"
+                                            : "bg-gray-100 text-gray-800"
                               }`}
                             >
                               {item.status_desc}
