@@ -2,6 +2,7 @@
 
 import { TrackingModal } from "@/components/TrackingModal";
 import { useInfiniteQuery } from "@tanstack/react-query";
+import axios from "axios";
 import { Modal } from "flowbite-react";
 import moment from "moment";
 import { useEffect, useRef, useState } from "react";
@@ -213,21 +214,23 @@ export default function SalesPage() {
   const { data, fetchNextPage, hasNextPage, isLoading } = useInfiniteQuery({
     queryKey: ["orders", filterState],
     queryFn: async ({ pageParam = 0 }) => {
-      const response = await fetch("http://localhost:8083/api/v1/order_sales", {
-        method: "POST",
-        headers: {
-          accept: "application/json, text/plain, */*",
-          authorization:
-            "Basic TmpRMVlqVXhNalZtT0dJM1pHWmlPRFkxWW1GbU1tUm1ZakZtTm1ObU9EWTpPREEzTm1JM1pqUmpPV1l3TURobFl6YzNNRE5oTTJFd09USXhZbUZtTWpV",
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({
+      const response = await axios.post(
+        process.env.NEXT_PUBLIC_API_BASE_URL + "/v1/order_sales",
+        {
           ...filterState,
           last_id: pageParam,
-        }),
-      });
-      const result = await response.json();
-      return result;
+        },
+        {
+          headers: {
+            accept: "application/json, text/plain, */*",
+            authorization:
+              "Basic TmpRMVlqVXhNalZtT0dJM1pHWmlPRFkxWW1GbU1tUm1ZakZtTm1ObU9EWTpPREEzTm1JM1pqUmpPV1l3TURobFl6YzNNRE5oTTJFd09USXhZbUZtTWpV",
+            "content-type": "application/json",
+          },
+        },
+      );
+
+      return response.data;
     },
     getNextPageParam: (lastPage: QueryResponse) => {
       if (
