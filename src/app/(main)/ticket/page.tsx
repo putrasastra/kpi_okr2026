@@ -18,9 +18,10 @@ import {
   Spinner,
   TextInput,
 } from "flowbite-react";
+import moment from "moment";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FaEye } from "react-icons/fa";
 import { FaFilter, FaTable } from "react-icons/fa6";
 import { HiCheckCircle, HiInformationCircle } from "react-icons/hi";
@@ -31,10 +32,12 @@ import {
   MdPendingActions,
   MdPerson,
   MdReplay,
+  MdStickyNote2,
 } from "react-icons/md";
 import { MultiValue } from "react-select";
 
 interface TicketSummary {
+  total_ticket: number;
   total_pending: number;
   total_on_progress: number;
   total_closed: number;
@@ -97,6 +100,29 @@ export default function TicketPage() {
     endDate: endOfMonth(new Date()).toISOString().split("T")[0],
   });
 
+  // Read URL parameters on page load
+  useEffect(() => {
+    const searchParams = new URLSearchParams(window.location.search);
+    const newFilters = { ...filters };
+
+    const search = searchParams.get("search");
+    if (search) newFilters.search = search;
+
+    const status = searchParams.get("status");
+    if (status) newFilters.status = status.split(",").map(Number);
+
+    const role = searchParams.get("role");
+    if (role) newFilters.lastMessageByRole = role.split(",");
+
+    const startDate = searchParams.get("startDate");
+    if (startDate) newFilters.startDate = startDate;
+
+    const endDate = searchParams.get("endDate");
+    if (endDate) newFilters.endDate = endDate;
+
+    setFilters(newFilters);
+  }, []);
+
   const statusOptions: StatusOption[] = [
     { value: 0, label: "Pending" },
     { value: 1, label: "On Progress" },
@@ -111,7 +137,19 @@ export default function TicketPage() {
 
   const handleFilterChange = (newFilters: FilterState) => {
     setFilters(newFilters);
-    setCurrentPage(1); // Reset to first page when filters change
+    const searchParams = new URLSearchParams();
+
+    if (newFilters.search) searchParams.set("search", newFilters.search);
+    if (newFilters.status.length > 0)
+      searchParams.set("status", newFilters.status.join(","));
+    if (newFilters.lastMessageByRole.length > 0)
+      searchParams.set("role", newFilters.lastMessageByRole.join(","));
+    if (newFilters.startDate)
+      searchParams.set("startDate", newFilters.startDate);
+    if (newFilters.endDate) searchParams.set("endDate", newFilters.endDate);
+
+    const newUrl = `${window.location.pathname}${searchParams.toString() ? `?${searchParams.toString()}` : ""}`;
+    window.history.pushState({}, "", newUrl);
   };
 
   const handleResetFilters = () => {
@@ -124,6 +162,7 @@ export default function TicketPage() {
     });
     setCurrentPage(1);
     setIsFilterModalOpen(false);
+    window.history.pushState({}, "", window.location.pathname);
   };
 
   const { data: summaryData } = useQuery({
@@ -309,6 +348,17 @@ export default function TicketPage() {
       },
     },
     {
+      header: "Dibuat",
+      accessor: "created_at",
+      cell: (item) => (
+        <>
+          <span>{item.created_by}</span>
+          <br />
+          <span>{moment(item.created_at).format("DD-MM-YYYY hh:ss")}</span>
+        </>
+      ),
+    },
+    {
       header: "Act",
       accessor: "action",
       cell: (item) => {
@@ -374,7 +424,32 @@ export default function TicketPage() {
           Ringkasan ticket
         </h1>
       </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div
+          className="cursor-pointer rounded-lg border border-gray-200 bg-white p-4 shadow-sm transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700"
+          onClick={() =>
+            handleFilterChange({
+              ...filters,
+              status: [],
+              lastMessageByRole: [],
+            })
+          }
+        >
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                Total ticket
+              </p>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                {summaryData?.total_ticket || 0}
+              </p>
+            </div>
+            <div className="rounded-full bg-yellow-100 p-3 dark:bg-yellow-900">
+              <MdStickyNote2 className="h-6 w-6 text-yellow-500 dark:text-yellow-300" />
+            </div>
+          </div>
+        </div>
+
         <div
           className="cursor-pointer rounded-lg border border-gray-200 bg-white p-4 shadow-sm transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700"
           onClick={() =>
@@ -394,8 +469,8 @@ export default function TicketPage() {
                 {summaryData?.total_pending || 0}
               </p>
             </div>
-            <div className="rounded-full bg-yellow-100 p-3 dark:bg-yellow-900">
-              <MdPending className="h-6 w-6 text-yellow-500 dark:text-yellow-300" />
+            <div className="rounded-full bg-gray-100 p-3 dark:bg-gray-900">
+              <MdPending className="h-6 w-6 text-gray-500 dark:text-gray-300" />
             </div>
           </div>
         </div>
@@ -449,7 +524,8 @@ export default function TicketPage() {
             </div>
           </div>
         </div>
-
+      </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div
           className="cursor-pointer rounded-lg border border-gray-200 bg-white p-4 shadow-sm transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700"
           onClick={() =>
