@@ -120,6 +120,12 @@ export default function TicketPage() {
     const endDate = searchParams.get("endDate");
     if (endDate) newFilters.endDate = endDate;
 
+    const page = searchParams.get("page");
+    if (page) setCurrentPage(Number(page));
+
+    const pageSize = searchParams.get("pageSize");
+    if (pageSize) setPageSize(Number(pageSize));
+
     setFilters(newFilters);
   }, []);
 
@@ -137,7 +143,7 @@ export default function TicketPage() {
 
   const handleFilterChange = (newFilters: FilterState) => {
     setFilters(newFilters);
-    const searchParams = new URLSearchParams();
+    const searchParams = new URLSearchParams(window.location.search);
 
     if (newFilters.search) searchParams.set("search", newFilters.search);
     if (newFilters.status.length > 0)
@@ -147,6 +153,9 @@ export default function TicketPage() {
     if (newFilters.startDate)
       searchParams.set("startDate", newFilters.startDate);
     if (newFilters.endDate) searchParams.set("endDate", newFilters.endDate);
+
+    // Reset to page 1 when filters change
+    searchParams.set("page", "1");
 
     const newUrl = `${window.location.pathname}${searchParams.toString() ? `?${searchParams.toString()}` : ""}`;
     window.history.pushState({}, "", newUrl);
@@ -162,7 +171,12 @@ export default function TicketPage() {
     });
     setCurrentPage(1);
     setIsFilterModalOpen(false);
-    window.history.pushState({}, "", window.location.pathname);
+    // Keep only page and pageSize in URL when resetting filters
+    const searchParams = new URLSearchParams();
+    searchParams.set("page", "1");
+    searchParams.set("pageSize", pageSize.toString());
+    const newUrl = `${window.location.pathname}?${searchParams.toString()}`;
+    window.history.pushState({}, "", newUrl);
   };
 
   const { data: summaryData } = useQuery({
@@ -176,10 +190,22 @@ export default function TicketPage() {
     enabled: !!session?.user?.id,
   });
 
-  const onPageChange = (page: number) => setCurrentPage(page);
+  const onPageChange = (page: number) => {
+    setCurrentPage(page);
+    const searchParams = new URLSearchParams(window.location.search);
+    searchParams.set("page", page.toString());
+    const newUrl = `${window.location.pathname}?${searchParams.toString()}`;
+    window.history.pushState({}, "", newUrl);
+  };
+
   const onPageSizeChange = (size: number) => {
     setPageSize(size);
     setCurrentPage(1);
+    const searchParams = new URLSearchParams(window.location.search);
+    searchParams.set("pageSize", size.toString());
+    searchParams.set("page", "1");
+    const newUrl = `${window.location.pathname}?${searchParams.toString()}`;
+    window.history.pushState({}, "", newUrl);
   };
 
   const { data, isPending, isError, refetch } = useQuery({
