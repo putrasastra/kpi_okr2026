@@ -19,6 +19,23 @@ export const getAllTickets = async () => {
   }
 };
 
+export const exportTicketing = async (data: PayloadTicketPagination) => {
+  try {
+    const response = await axiosInstance.post(
+      `${API_URLS.BASE_URL}/secure/v1/ticketing/export`,
+      data,
+    );
+    return response.data;
+  } catch (error: any) {
+    if (error.response?.data) {
+      throw new Error(
+        error.response.data.error?.message || "Terjadi kesalahan",
+      );
+    }
+    throw error;
+  }
+};
+
 export const getDataTicketPagination = async (
   data: PayloadTicketPagination,
   user_id: string,

@@ -8,9 +8,13 @@ export interface TicketResponse {
 }
 
 export interface PayloadTicketPagination {
-  page: number;
-  limit: number;
+  page?: number;
+  limit?: number;
   order: string;
   sortBy: string;
   search?: string;
+  status?: number[];
+  last_message_by_role?: string[];
+  start_date?: string;
+  end_date?: string;
 }
