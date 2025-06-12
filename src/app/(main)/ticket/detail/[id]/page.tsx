@@ -373,7 +373,7 @@ export default function TicketDetailPage() {
                         <strong>Log:</strong> {msg.message}
                         <span className="text-xs text-gray-200">
                           {" "}
-                          [{msg.created_by_name} -{" "}
+                          [{msg.created_by_name ?? "Auto System"} -{" "}
                           {moment(msg.created_at).format("DD-MM-YYYY HH:mm")}]
                         </span>
                       </div>
