@@ -481,7 +481,11 @@ export default function TicketPage() {
                 Total ticket
               </p>
               <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                {summaryData?.total_ticket || 0}
+                {summaryData?.total_ticket
+                  ? new Intl.NumberFormat("id-ID").format(
+                      summaryData.total_ticket,
+                    )
+                  : 0}
               </p>
             </div>
             <div className="rounded-full bg-yellow-100 p-3 dark:bg-yellow-900">
@@ -506,7 +510,11 @@ export default function TicketPage() {
                 Pending
               </p>
               <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                {summaryData?.total_pending || 0}
+                {summaryData?.total_pending
+                  ? new Intl.NumberFormat("id-ID").format(
+                      summaryData.total_pending,
+                    )
+                  : 0}
               </p>
             </div>
             <div className="rounded-full bg-gray-100 p-3 dark:bg-gray-900">
@@ -531,7 +539,11 @@ export default function TicketPage() {
                 On Progress
               </p>
               <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                {summaryData?.total_on_progress || 0}
+                {summaryData?.total_on_progress
+                  ? new Intl.NumberFormat("id-ID").format(
+                      summaryData.total_on_progress,
+                    )
+                  : 0}
               </p>
             </div>
             <div className="rounded-full bg-blue-100 p-3 dark:bg-blue-900">
@@ -556,7 +568,11 @@ export default function TicketPage() {
                 Closed
               </p>
               <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                {summaryData?.total_closed || 0}
+                {summaryData?.total_closed
+                  ? new Intl.NumberFormat("id-ID").format(
+                      summaryData.total_closed,
+                    )
+                  : 0}
               </p>
             </div>
             <div className="rounded-full bg-green-100 p-3 dark:bg-green-900">
@@ -582,7 +598,11 @@ export default function TicketPage() {
                 Reopen
               </p>
               <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                {summaryData?.total_reopen || 0}
+                {summaryData?.total_reopen
+                  ? new Intl.NumberFormat("id-ID").format(
+                      summaryData.total_reopen,
+                    )
+                  : 0}
               </p>
             </div>
             <div className="rounded-full bg-purple-100 p-3 dark:bg-purple-900">
@@ -607,7 +627,11 @@ export default function TicketPage() {
                 Invalid
               </p>
               <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                {summaryData?.total_invalid || 0}
+                {summaryData?.total_invalid
+                  ? new Intl.NumberFormat("id-ID").format(
+                      summaryData.total_invalid,
+                    )
+                  : 0}
               </p>
             </div>
             <div className="rounded-full bg-red-100 p-3 dark:bg-red-900">
@@ -632,7 +656,11 @@ export default function TicketPage() {
                 Need User Response
               </p>
               <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                {summaryData?.total_need_user_response || 0}
+                {summaryData?.total_need_user_response
+                  ? new Intl.NumberFormat("id-ID").format(
+                      summaryData.total_need_user_response,
+                    )
+                  : 0}
               </p>
             </div>
             <div className="rounded-full bg-orange-100 p-3 dark:bg-orange-900">
@@ -657,7 +685,11 @@ export default function TicketPage() {
                 Need Admin Response
               </p>
               <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                {summaryData?.total_need_admin_response || 0}
+                {summaryData?.total_need_admin_response
+                  ? new Intl.NumberFormat("id-ID").format(
+                      summaryData.total_need_admin_response,
+                    )
+                  : 0}
               </p>
             </div>
             <div className="rounded-full bg-red-100 p-3 dark:bg-red-900">
