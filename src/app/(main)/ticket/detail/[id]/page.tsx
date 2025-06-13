@@ -124,6 +124,10 @@ export default function TicketDetailPage() {
     { label: "Last status", value: data.status_pengiriman_desc },
     { label: "Remark", value: data.remark || "-" },
     {
+      label: "Nomor customer",
+      value: `(+${data.customer_country_code}) ${data.customer_phone}` || "-",
+    },
+    {
       label: "Customer",
       value: (
         <a
