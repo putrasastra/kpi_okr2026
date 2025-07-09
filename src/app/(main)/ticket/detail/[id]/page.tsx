@@ -293,7 +293,7 @@ export default function TicketDetailPage() {
           </Alert>
         )}
         <div className="mb-2 flex gap-2">
-          {(data.status == 1 || data.status == 2) && (
+          {(data.status == 1 || data.status == 2 || data.status == 9) && (
             <Button
               className="flex-1 bg-red-500 text-white hover:bg-red-600"
               onClick={() => {
@@ -330,12 +330,14 @@ export default function TicketDetailPage() {
           </Button>
         </div>
 
-        <Button
-          className="mb-2 w-full bg-yellow-500 text-white hover:bg-yellow-600"
-          onClick={() => setIsInvalidModalOpen(true)}
-        >
-          Invalid ticket
-        </Button>
+        {
+          <Button
+            className="mb-2 w-full bg-yellow-500 text-white hover:bg-yellow-600"
+            onClick={() => setIsInvalidModalOpen(true)}
+          >
+            Invalid ticket
+          </Button>
+        }
         <Button className="w-full" color="gray" onClick={() => router.back()}>
           Kembali
         </Button>
