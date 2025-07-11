@@ -445,7 +445,9 @@ export default function TicketDetailPage() {
                       className={`mb-1 rounded px-3 py-2 ${
                         isCurrentUser
                           ? "bg-blue-500 text-white"
-                          : "bg-gray-200 dark:bg-gray-700"
+                          : msg.type_sender == 1
+                            ? "bg-pink-400 text-white dark:bg-pink-700"
+                            : "bg-gray-200 dark:bg-gray-700"
                       }`}
                       onDoubleClick={() => {
                         setReplyTo({
@@ -468,7 +470,11 @@ export default function TicketDetailPage() {
                       <div dangerouslySetInnerHTML={{ __html: msg.message }} />
                       <span
                         className={`text-xs ${
-                          isCurrentUser ? "text-gray-200" : "text-gray-500"
+                          isCurrentUser
+                            ? "bg-blue-500 text-white"
+                            : msg.type_sender == 1
+                              ? "bg-pink-400 text-white dark:bg-pink-700"
+                              : "bg-gray-200 dark:bg-gray-700"
                         }`}
                       >
                         {moment(msg.created_at).format("DD-MM-YYYY HH:mm")}
