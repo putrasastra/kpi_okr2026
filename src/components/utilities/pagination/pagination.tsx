@@ -78,6 +78,7 @@ export function PaginationComponent({
           <option value="50">50</option>
           <option value="75">75</option>
           <option value="100">100</option>
+          <option value="500">500</option>
         </Select>
         <div className="text-sm text-gray-500 dark:text-gray-300">
           {totalData > 0

@@ -16,12 +16,18 @@ interface RoleOption {
   label: string;
 }
 
+interface ExpeditionOption {
+  value: number;
+  label: string;
+}
+
 interface FilterFormValues {
   search: string;
   status: StatusOption[];
   lastMessageByRole: RoleOption[];
   startDate: string;
   endDate: string;
+  expedition?: ExpeditionOption[];
 }
 
 interface FilterModalProps {
@@ -33,11 +39,13 @@ interface FilterModalProps {
     lastMessageByRole: string[];
     startDate: string;
     endDate: string;
+    expeditions?: number[];
   }) => void;
   onReset: () => void;
   initialValues: FilterFormValues;
   statusOptions: StatusOption[];
   roleOptions: RoleOption[];
+  expeditionOptions?: ExpeditionOption[];
 }
 
 export default function FilterModal({
@@ -48,6 +56,7 @@ export default function FilterModal({
   initialValues,
   statusOptions,
   roleOptions,
+  expeditionOptions = [],
 }: FilterModalProps) {
   const handleExport = async (values: FilterFormValues) => {
     try {
@@ -155,6 +164,7 @@ export default function FilterModal({
               lastMessageByRole: values.lastMessageByRole.map((r) => r.value),
               startDate: values.startDate,
               endDate: values.endDate,
+              expeditions: values.expedition?.map((e) => e.value) || [],
             });
             onClose();
           }}
@@ -198,6 +208,22 @@ export default function FilterModal({
                     className="mt-1"
                     classNamePrefix="select"
                     placeholder="Select role..."
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="expedition">Expedition</Label>
+                  <Select<ExpeditionOption, true>
+                    id="expedition"
+                    isMulti
+                    isClearable
+                    options={expeditionOptions}
+                    value={values.expedition || []}
+                    onChange={(selected) =>
+                      setFieldValue("expedition", selected)
+                    }
+                    className="mt-1"
+                    classNamePrefix="select"
+                    placeholder="Select expedition(s)..."
                   />
                 </div>
                 <div>

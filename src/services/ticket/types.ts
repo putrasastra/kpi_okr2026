@@ -14,6 +14,7 @@ export interface PayloadTicketPagination {
   sortBy: string;
   search?: string;
   status?: number[];
+  expeditions?: number[];
   last_message_by_role?: string[];
   start_date?: string;
   end_date?: string;

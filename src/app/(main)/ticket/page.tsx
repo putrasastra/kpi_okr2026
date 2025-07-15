@@ -6,6 +6,7 @@ import ConfirmModal from "@/components/utilities/confirm-modal/confirm-modal";
 import { PaginationComponent } from "@/components/utilities/pagination/pagination";
 import DataTableComponent from "@/components/utilities/table-data/table-data";
 import { Column } from "@/components/utilities/table-data/types";
+import { getExpeditionList } from "@/services/expedition/expedition-service";
 import { getDataTicketPagination } from "@/services/ticket/ticket-service";
 import { PayloadTicketPagination } from "@/services/ticket/types";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -54,6 +55,7 @@ interface FilterState {
   lastMessageByRole: string[];
   startDate: string;
   endDate: string;
+  expeditions?: number[];
 }
 
 interface StatusOption {
@@ -122,6 +124,10 @@ export default function TicketPage() {
     const endDate = searchParams.get("endDate");
     if (endDate) newFilters.endDate = endDate;
 
+    const expeditions = searchParams.get("expedition");
+    if (expeditions)
+      newFilters.expeditions = expeditions.split(",").map(Number);
+
     const page = searchParams.get("page");
     if (page) setCurrentPage(Number(page));
 
@@ -156,6 +162,9 @@ export default function TicketPage() {
     if (newFilters.startDate)
       searchParams.set("startDate", newFilters.startDate);
     if (newFilters.endDate) searchParams.set("endDate", newFilters.endDate);
+    if (newFilters.expeditions && newFilters.expeditions.length > 0)
+      searchParams.set("expedition", newFilters.expeditions.join(","));
+    else searchParams.delete("expedition");
 
     // Reset to page 1 when filters change
     searchParams.set("page", "1");
@@ -171,6 +180,7 @@ export default function TicketPage() {
       lastMessageByRole: [],
       startDate: startOfMonth(new Date()).toISOString().split("T")[0],
       endDate: endOfMonth(new Date()).toISOString().split("T")[0],
+      expeditions: [],
     });
     setCurrentPage(1);
     setIsFilterModalOpen(false);
@@ -191,6 +201,14 @@ export default function TicketPage() {
       return response.data.data as TicketSummary;
     },
     enabled: !!session?.user?.id,
+  });
+
+  const { data: expeditionsData } = useQuery({
+    queryKey: ["expeditions"],
+    queryFn: async () => {
+      const data = await getExpeditionList();
+      return data.data;
+    },
   });
 
   const onPageChange = (page: number) => {
@@ -231,6 +249,7 @@ export default function TicketPage() {
           last_message_by_role: filters.lastMessageByRole,
           start_date: filters.startDate,
           end_date: filters.endDate,
+          expeditions: filters.expeditions,
         } as PayloadTicketPagination,
         session?.user?.id!!,
       ),
@@ -437,6 +456,11 @@ export default function TicketPage() {
       },
     },
   ];
+
+  const expeditionOptions = (expeditionsData || []).map((exp) => ({
+    value: exp.id,
+    label: exp.name,
+  }));
 
   return (
     <div className="space-y-7 rounded-lg bg-white p-4 shadow-md transition-colors duration-200 dark:bg-gray-800">
@@ -775,9 +799,17 @@ export default function TicketPage() {
           })),
           startDate: filters.startDate,
           endDate: filters.endDate,
+          expedition: Array.isArray(filters.expeditions)
+            ? filters.expeditions
+                .map((id) => expeditionOptions.find((opt) => opt.value === id))
+                .filter((opt): opt is { value: number; label: string } =>
+                  Boolean(opt),
+                )
+            : [],
         }}
         statusOptions={statusOptions}
         roleOptions={roleOptions}
+        expeditionOptions={expeditionOptions}
       />
 
       <Modal
