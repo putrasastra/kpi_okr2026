@@ -356,6 +356,13 @@ export default function TicketPage() {
     {
       header: "Warehouse",
       accessor: "warehouse_code",
+      cell: (item) => (
+        <>
+          <span>{item.warehouse_code}</span>
+          <br />
+          <span>{item.expedition_name}</span>
+        </>
+      ),
     },
     {
       header: "Delivery number",

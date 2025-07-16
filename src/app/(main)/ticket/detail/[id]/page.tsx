@@ -2,9 +2,10 @@
 
 import axiosInstance from "@/components/providers/axios-instance";
 import { TrackingModal } from "@/components/TrackingModal";
+import LexicalEditor from "@/components/utilities/lexical-editor/lexical-editor";
 import { getAllTicketInvalidCategories } from "@/services/ticket-invalid-category/ticket-category-service";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Alert, Button, Label, Modal, Spinner, Textarea } from "flowbite-react";
+import { Alert, Button, Label, Modal, Spinner } from "flowbite-react";
 import moment from "moment";
 import { useSession } from "next-auth/react";
 import { useParams, useRouter } from "next/navigation";
@@ -571,7 +572,7 @@ export default function TicketDetailPage() {
         )}
         {/* Message Input */}
         <form
-          className="flex items-center gap-2 border-t bg-white p-2 dark:bg-gray-800"
+          className="flex items-end gap-2 border-t bg-white p-2 dark:bg-gray-800"
           onSubmit={async (e) => {
             e.preventDefault();
             if (!message.trim()) return;
@@ -616,26 +617,18 @@ export default function TicketDetailPage() {
           >
             <HiUpload className="h-5 w-5" />
           </Button>
-          <Textarea
-            className="flex-1"
-            placeholder="Tulis pesan..."
-            value={message}
-            disabled={data.status == 3}
-            onChange={(e) => setMessage(e.target.value)}
-            rows={1}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                if (!sending && message.trim()) {
-                  e.currentTarget.form?.requestSubmit();
-                }
-              }
-            }}
-          />
+          <div className="flex flex-grow flex-col">
+            <LexicalEditor
+              placeholder="Tulis pesan..."
+              value={message}
+              disabled={data.status == 3}
+              onChange={setMessage}
+            />
+          </div>
           <Button
             color="dark"
             type="submit"
-            className="px-6"
+            className="self-end px-6"
             disabled={sending || isLoading || data.status == 3}
           >
             {sending || isLoading ? (
