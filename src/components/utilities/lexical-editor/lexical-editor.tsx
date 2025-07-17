@@ -16,7 +16,6 @@ import { $patchStyleText } from "@lexical/selection";
 
 import {
   $createParagraphNode,
-  $createTextNode,
   $getRoot,
   $getSelection,
   $isRangeSelection,
@@ -43,6 +42,7 @@ interface LexicalEditorProps {
   placeholder?: string;
   disabled?: boolean;
   className?: string;
+  onEnter?: () => void; // Add this line
 }
 
 function Placeholder({ placeholder }: { placeholder?: string }) {
@@ -327,6 +327,7 @@ function LexicalEditorInner({
   placeholder = "",
   disabled = false,
   className = "",
+  onEnter,
 }: LexicalEditorProps) {
   const [editor] = useLexicalComposerContext();
   const initialValueRef = useRef(value);
@@ -342,20 +343,26 @@ function LexicalEditorInner({
     [onChange, editor],
   );
 
-  // Only set initial value on mount, or if value is truly different
+  // Update editor content when value prop changes
   useEffect(() => {
-    if (editor && initialValueRef.current) {
+    if (editor && value === "") {
       editor.update(() => {
         const root = $getRoot();
         root.clear();
         const paragraph = $createParagraphNode();
-        paragraph.append($createTextNode(initialValueRef.current));
         root.append(paragraph);
       });
     }
-    // Only run on mount
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [editor]);
+  }, [editor, value]);
+
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+      // Ctrl+Enter or Cmd+Enter: send message
+      event.preventDefault();
+      if (onEnter) onEnter();
+    }
+    // All other Enter: allow default (insert new line)
+  };
 
   return (
     <div
@@ -367,9 +374,10 @@ function LexicalEditorInner({
       <RichTextPlugin
         contentEditable={
           <ContentEditable
-            className="max-h-40 min-h-[40px] w-full resize-none rounded-b-lg bg-transparent px-3 py-2 text-gray-900 focus:outline-none dark:text-white"
+            className="min-h-[40px] w-full resize-none rounded-b-lg bg-transparent px-3 py-2 text-gray-900 focus:outline-none dark:text-white"
             spellCheck={true}
             aria-disabled={disabled}
+            onKeyDown={handleKeyDown}
           />
         }
         placeholder={<Placeholder placeholder={placeholder} />}

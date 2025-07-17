@@ -52,6 +52,8 @@ export default function TicketDetailPage() {
   const queryClient = useQueryClient();
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const messageRefs = useRef<Map<number, HTMLDivElement | null>>(new Map());
+  // Add a ref to the form so we can trigger submit programmatically
+  const formRef = useRef<HTMLFormElement | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ["ticket-detail", id, session?.user?.id],
@@ -233,6 +235,45 @@ export default function TicketDetailPage() {
     }
   };
 
+  // Refactor the form submit logic into a function
+  const handleFormSubmit = async (e?: React.FormEvent) => {
+    console.log(message);
+
+    if (e) e.preventDefault();
+    if (message.trim() == "") return;
+    if (!message.trim()) return;
+    setSending(true);
+    setMessage("");
+
+    // Prepare payload
+    const payload = {
+      ticketing_id: Number(id),
+      message,
+      is_reply: !!replyTo,
+      parent_id: replyTo?.id ?? null,
+      attachment: file ? [file.filename] : [],
+    };
+
+    try {
+      await axiosInstance.post(
+        `/secure/v1/ticketing/message?user_id=${session?.user?.id}`,
+        payload,
+      );
+      setFile(null);
+      setReplyTo(null);
+      // Optionally refetch messages
+      queryClient.invalidateQueries({
+        queryKey: ["ticket-detail", id, session?.user?.id],
+      });
+      chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    } catch (err) {
+      // Handle error (show alert, etc.)
+      console.error(err);
+    } finally {
+      setSending(false);
+    }
+  };
+
   return (
     <div className="flex flex-col gap-x-5 bg-gray-100 lg:flex-row lg:items-start dark:bg-gray-900">
       {/* Sidebar Summary */}
@@ -377,7 +418,10 @@ export default function TicketDetailPage() {
                               : "bg-blue-500"
                         }`}
                       >
-                        <strong>Log:</strong> {msg.message}
+                        <strong>Log:</strong>{" "}
+                        <div
+                          dangerouslySetInnerHTML={{ __html: msg.message }}
+                        ></div>
                         <span className="text-xs text-gray-200">
                           {" "}
                           [{msg.created_by_name ?? "Auto System"} -{" "}
@@ -572,41 +616,9 @@ export default function TicketDetailPage() {
         )}
         {/* Message Input */}
         <form
+          ref={formRef}
           className="flex items-end gap-2 border-t bg-white p-2 dark:bg-gray-800"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            if (!message.trim()) return;
-            setSending(true);
-
-            // Prepare payload
-            const payload = {
-              ticketing_id: Number(id),
-              message,
-              is_reply: !!replyTo,
-              parent_id: replyTo?.id ?? null,
-              attachment: file ? [file.filename] : [],
-            };
-
-            try {
-              await axiosInstance.post(
-                `/secure/v1/ticketing/message?user_id=${session?.user?.id}`,
-                payload,
-              );
-              setMessage("");
-              setFile(null);
-              setReplyTo(null);
-              // Optionally refetch messages
-              queryClient.invalidateQueries({
-                queryKey: ["ticket-detail", id, session?.user?.id],
-              });
-              chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
-            } catch (err) {
-              // Handle error (show alert, etc.)
-              console.error(err);
-            } finally {
-              setSending(false);
-            }
-          }}
+          onSubmit={handleFormSubmit}
         >
           <Button
             color="light"
@@ -623,6 +635,11 @@ export default function TicketDetailPage() {
               value={message}
               disabled={data.status == 3}
               onChange={setMessage}
+              onEnter={() => {
+                if (!sending && !isLoading && data.status !== 3) {
+                  handleFormSubmit();
+                }
+              }}
             />
           </div>
           <Button
