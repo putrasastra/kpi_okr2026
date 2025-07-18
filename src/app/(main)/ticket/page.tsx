@@ -235,6 +235,7 @@ export default function TicketPage() {
     { value: 2, label: "Reopened" },
     { value: 3, label: "Closed" },
     { value: 9, label: "Invalid" },
+    { value: 10, label: "Pending expedition" },
   ];
 
   const roleOptions: RoleOption[] = [
@@ -527,7 +528,9 @@ export default function TicketPage() {
                     ? "text-green-500"
                     : item.status == 9
                       ? "text-red-600"
-                      : "text-red-500"
+                      : item.status == 10
+                        ? "text-purple-600"
+                        : "text-red-600"
             }`}
           >
             {item.status == 0
@@ -538,7 +541,9 @@ export default function TicketPage() {
                   ? "Reopen"
                   : item.status == 9
                     ? "Invalid"
-                    : "Closed"}
+                    : item.status == 10
+                      ? "Pending expedition"
+                      : "Closed"}
           </span>
         );
       },

@@ -335,7 +335,10 @@ export default function TicketDetailPage() {
           </Alert>
         )}
         <div className="mb-2 flex gap-2">
-          {(data.status == 1 || data.status == 2 || data.status == 9) && (
+          {(data.status == 1 ||
+            data.status == 2 ||
+            data.status == 9 ||
+            data.status == 10) && (
             <>
               <Button
                 className="flex-1 bg-red-500 text-white hover:bg-red-600"
@@ -434,10 +437,8 @@ export default function TicketDetailPage() {
                               : "bg-blue-500"
                         }`}
                       >
-                        <strong>Log:</strong>{" "}
-                        <div
-                          dangerouslySetInnerHTML={{ __html: msg.message }}
-                        ></div>
+                        <strong>Log:</strong>
+                        {msg.message}
                         <span className="text-xs text-gray-200">
                           {" "}
                           [{msg.created_by_name ?? "Auto System"} -{" "}
