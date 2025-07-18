@@ -3,6 +3,7 @@ import { exportTicketing } from "@/services/ticket/ticket-service";
 import { Button, Label, Modal, TextInput } from "flowbite-react";
 import { Form, Formik } from "formik";
 import moment from "moment";
+import { useSession } from "next-auth/react";
 import Select from "react-select";
 import * as XLSX from "xlsx";
 
@@ -58,6 +59,7 @@ export default function FilterModal({
   roleOptions,
   expeditionOptions = [],
 }: FilterModalProps) {
+  const { data: session } = useSession();
   const handleExport = async (values: FilterFormValues) => {
     try {
       const response = await exportTicketing({
@@ -210,22 +212,25 @@ export default function FilterModal({
                     placeholder="Select role..."
                   />
                 </div>
-                <div>
-                  <Label htmlFor="expedition">Expedition</Label>
-                  <Select<ExpeditionOption, true>
-                    id="expedition"
-                    isMulti
-                    isClearable
-                    options={expeditionOptions}
-                    value={values.expedition || []}
-                    onChange={(selected) =>
-                      setFieldValue("expedition", selected)
-                    }
-                    className="mt-1"
-                    classNamePrefix="select"
-                    placeholder="Select expedition(s)..."
-                  />
-                </div>
+                {session?.user?.role != "ROLE_EKSPEDISI" && (
+                  <div>
+                    <Label htmlFor="expedition">Expedition</Label>
+                    <Select<ExpeditionOption, true>
+                      id="expedition"
+                      isMulti
+                      isClearable
+                      options={expeditionOptions}
+                      value={values.expedition || []}
+                      onChange={(selected) =>
+                        setFieldValue("expedition", selected)
+                      }
+                      className="mt-1"
+                      classNamePrefix="select"
+                      placeholder="Select expedition(s)..."
+                    />
+                  </div>
+                )}
+
                 <div>
                   <Label className="mb-1.5 block text-sm font-medium">
                     Date Range

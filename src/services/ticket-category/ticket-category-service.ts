@@ -5,7 +5,7 @@ import { PayloadTicketCategoryPagination, TicketCategoryData } from "./types";
 export const getAllTicketCategories = async () => {
   try {
     const response = await axiosInstance.get(
-      `${API_URLS.BASE_URL}/secure/v1/ticket_category`,
+      `${API_URLS.BASE_URL}/open-api/v1/ticket_category/get-all`,
     );
     return response.data;
   } catch (error: any) {

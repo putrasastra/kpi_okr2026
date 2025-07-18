@@ -336,16 +336,18 @@ export default function TicketDetailPage() {
         )}
         <div className="mb-2 flex gap-2">
           {(data.status == 1 || data.status == 2 || data.status == 9) && (
-            <Button
-              className="flex-1 bg-red-500 text-white hover:bg-red-600"
-              onClick={() => {
-                setPendingStatus(3);
-                setShowConfirmModal(true);
-              }}
-              disabled={statusLoading}
-            >
-              {statusLoading ? <Spinner size="sm" /> : "Close ticket"}
-            </Button>
+            <>
+              <Button
+                className="flex-1 bg-red-500 text-white hover:bg-red-600"
+                onClick={() => {
+                  setPendingStatus(3);
+                  setShowConfirmModal(true);
+                }}
+                disabled={statusLoading}
+              >
+                {statusLoading ? <Spinner size="sm" /> : "Close ticket"}
+              </Button>
+            </>
           )}
           {data.status == 3 && (
             <Button
@@ -359,6 +361,7 @@ export default function TicketDetailPage() {
               {statusLoading ? <Spinner size="sm" /> : "Reopen ticket"}
             </Button>
           )}
+
           <Button
             className="flex-1 bg-blue-500 text-white hover:bg-blue-600"
             onClick={() => {
@@ -371,6 +374,19 @@ export default function TicketDetailPage() {
             Tracking
           </Button>
         </div>
+
+        {data.status != 10 && session?.user.role != "ROLE_EKSPEDISI" && (
+          <Button
+            className="mb-2 w-full bg-emerald-500 text-white hover:bg-emerald-600"
+            onClick={() => {
+              setPendingStatus(10);
+              setShowConfirmModal(true);
+            }}
+            disabled={statusLoading}
+          >
+            {statusLoading ? <Spinner size="sm" /> : "Pending expedition"}
+          </Button>
+        )}
 
         {
           <Button
@@ -800,12 +816,16 @@ export default function TicketDetailPage() {
           <h3 className="mb-4 text-lg font-medium">
             {pendingStatus === 3
               ? "Konfirmasi Tutup Tiket"
-              : "Konfirmasi Reopen Tiket"}
+              : pendingStatus == 10
+                ? "Konfirmasi pending ekspedisi"
+                : "Konfirmasi Reopen Tiket"}
           </h3>
           <p className="mb-6">
             {pendingStatus === 3
               ? "Apakah Anda yakin ingin menutup tiket ini?"
-              : "Apakah Anda yakin ingin membuka kembali tiket ini?"}
+              : pendingStatus == 10
+                ? "Apakah anda yakin alihkan tiket ke ekspedisi?"
+                : "Apakah Anda yakin ingin membuka kembali tiket ini?"}
           </p>
           <div className="flex justify-end gap-2">
             <Button color="gray" onClick={() => setShowConfirmModal(false)}>

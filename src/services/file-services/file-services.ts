@@ -62,3 +62,7 @@ export const getImageUrl = (
 
   return `${API_URLS.SELLIN_URL}/storage/${url}/${file_name}`;
 };
+
+export const getImageUrlS3 = (file_name: string) => {
+  return `https://assets.sastro.id/${file_name}`;
+};
