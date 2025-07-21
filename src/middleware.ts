@@ -1,13 +1,7 @@
 import { getToken } from "next-auth/jwt";
 import { NextRequest, NextResponse } from "next/server";
 
-const protectedRoutes = [
-  "/ticket",
-  "/ticket-category",
-  "/forbidden",
-  "/sales",
-  "/ticket-invalid-category",
-];
+const protectedRoutes = ["/calculator", "/forbidden"];
 const isLocalhost = process.env.NODE_ENV === "development";
 
 export async function middleware(request: NextRequest) {
@@ -17,7 +11,7 @@ export async function middleware(request: NextRequest) {
     secret: process.env.NEXTAUTH_SECRET,
   });
 
-  const host = request.headers.get("host") ?? "support.sastro.id";
+  const host = request.headers.get("host") ?? "kpi.sastro.id";
   const protocol = isLocalhost ? "http" : "https";
   const fullHostURL = `${protocol}://${host}`;
   const callbackUrl = `${fullHostURL}${pathname}${search}`;
@@ -47,14 +41,14 @@ export async function middleware(request: NextRequest) {
 
   if (pathname === "/" || pathname === "/login" || pathname === "/register") {
     return token
-      ? NextResponse.redirect(new URL("/ticket", request.url))
+      ? NextResponse.redirect(new URL("/calculator", request.url))
       : redirectToLogin();
   }
 
   if (!token && isProtected) return redirectToLogin();
 
   if (token && ["/login", "/register"].includes(pathname)) {
-    return NextResponse.redirect(new URL("/ticket", request.url));
+    return NextResponse.redirect(new URL("/calculator", request.url));
   }
 
   if (
@@ -87,10 +81,7 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     "/((?!api/auth|_next/static|_next/image|favicon.ico).*)",
-    "/ticket/:path*",
-    "/sales/:path*",
-    "/ticket-category/:path*",
-    "/ticket-invalid-category/:path*",
+    "/calculator/:path*",
     "/login",
   ],
 };
