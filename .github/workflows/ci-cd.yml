@@ -2,9 +2,9 @@ name: CI/CD Pipeline
 
 on:
   push:
-    branches: [support]
+    branches: [kpi]
   pull_request:
-    branches: [support]
+    branches: [kpi]
 
 jobs:
   build-and-test:
@@ -25,10 +25,10 @@ jobs:
       - name: Create .env file
         run: |
           cat << EOF > .env
-          NEXT_PUBLIC_APP_URL=${{ secrets.NEXT_PUBLIC_APP_URL_SUPPORT }}
-          NEXT_PUBLIC_API_BASE_URL=${{ secrets.NEXT_PUBLIC_API_BASE_URL_SUPPORT }}
-          NEXTAUTH_SECRET=${{ secrets.NEXTAUTH_SECRET_SUPPORT }}
-          NEXTAUTH_URL=${{ secrets.NEXTAUTH_URL_SUPPORT }}
+          NEXT_PUBLIC_APP_URL=${{ secrets.NEXT_PUBLIC_APP_URL_KPI }}
+          NEXT_PUBLIC_API_BASE_URL=${{ secrets.NEXT_PUBLIC_API_BASE_URL_KPI }}
+          NEXTAUTH_SECRET=${{ secrets.NEXTAUTH_SECRET_KPI }}
+          NEXTAUTH_URL=${{ secrets.NEXTAUTH_URL_KPI }}
           EOF
 
       - name: Build application
@@ -36,8 +36,8 @@ jobs:
 
       - name: Build Docker image
         run: |
-          docker build -t support-fe:${{ github.sha }} .
-          docker images | grep support-fe
+          docker build -t kpi-fe:${{ github.sha }} .
+          docker images | grep kpi-fe
         env:
           DOCKER_BUILDKIT: 1
 
@@ -49,9 +49,9 @@ jobs:
 
       - name: Push Docker image
         run: |
-          if docker images | grep -q "support-fe.*${{ github.sha }}"; then
-            docker tag support-fe:${{ github.sha }} ${{ secrets.DOCKERHUB_USERNAME }}/support-fe:latest
-            docker push ${{ secrets.DOCKERHUB_USERNAME }}/support-fe:latest
+          if docker images | grep -q "kpi-fe.*${{ github.sha }}"; then
+            docker tag kpi-fe:${{ github.sha }} ${{ secrets.DOCKERHUB_USERNAME }}/kpi-fe:latest
+            docker push ${{ secrets.DOCKERHUB_USERNAME }}/kpi-fe:latest
           else
             echo "Error: Docker image not found"
             exit 1
@@ -61,7 +61,7 @@ jobs:
     needs: build-and-test
     environment: production
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/support' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/kpi' && github.event_name == 'push'
 
     steps:
       - name: Login to Docker Hub
@@ -78,7 +78,7 @@ jobs:
           username: ${{ secrets.SERVER_USERNAME }}
           key: ${{ secrets.SERVER_SSH_KEY }}
           script: |
-            cd /root/support-management/frontend
+            cd /root/kpi/frontend
             echo ${{ secrets.DOCKERHUB_TOKEN }} | docker login -u ${{ secrets.DOCKERHUB_USERNAME }} --password-stdin
             docker compose pull
             docker compose up -d
