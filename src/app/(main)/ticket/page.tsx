@@ -962,64 +962,74 @@ export default function TicketPage() {
           </div>
         </div>
       </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div
-          className="cursor-pointer rounded-lg border border-gray-200 bg-white p-4 shadow-sm transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700"
-          onClick={() =>
-            handleFilterChange({
-              ...filters,
-              status: [2],
-              lastMessageByRole: [],
-            })
-          }
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
-                Reopen
-              </p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                {summaryData?.total_reopen
-                  ? new Intl.NumberFormat("id-ID").format(
-                      summaryData.total_reopen,
-                    )
-                  : 0}
-              </p>
+      <div
+        className={
+          session?.user?.role != "ROLE_EKSPEDISI"
+            ? "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+            : "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-2"
+        }
+      >
+        {session?.user?.role != "ROLE_EKSPEDISI" && (
+          <>
+            <div
+              className="cursor-pointer rounded-lg border border-gray-200 bg-white p-4 shadow-sm transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700"
+              onClick={() =>
+                handleFilterChange({
+                  ...filters,
+                  status: [2],
+                  lastMessageByRole: [],
+                })
+              }
+            >
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                    Reopen
+                  </p>
+                  <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                    {summaryData?.total_reopen
+                      ? new Intl.NumberFormat("id-ID").format(
+                          summaryData.total_reopen,
+                        )
+                      : 0}
+                  </p>
+                </div>
+                <div className="rounded-full bg-purple-100 p-3 dark:bg-purple-900">
+                  <MdReplay className="h-6 w-6 text-purple-500 dark:text-purple-300" />
+                </div>
+              </div>
             </div>
-            <div className="rounded-full bg-purple-100 p-3 dark:bg-purple-900">
-              <MdReplay className="h-6 w-6 text-purple-500 dark:text-purple-300" />
-            </div>
-          </div>
-        </div>
 
-        <div
-          className="cursor-pointer rounded-lg border border-gray-200 bg-white p-4 shadow-sm transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700"
-          onClick={() =>
-            handleFilterChange({
-              ...filters,
-              status: [9],
-              lastMessageByRole: [],
-            })
-          }
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
-                Invalid
-              </p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white">
-                {summaryData?.total_invalid
-                  ? new Intl.NumberFormat("id-ID").format(
-                      summaryData.total_invalid,
-                    )
-                  : 0}
-              </p>
+            <div
+              className="cursor-pointer rounded-lg border border-gray-200 bg-white p-4 shadow-sm transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700"
+              onClick={() =>
+                handleFilterChange({
+                  ...filters,
+                  status: [9],
+                  lastMessageByRole: [],
+                })
+              }
+            >
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                    Invalid
+                  </p>
+                  <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                    {summaryData?.total_invalid
+                      ? new Intl.NumberFormat("id-ID").format(
+                          summaryData.total_invalid,
+                        )
+                      : 0}
+                  </p>
+                </div>
+                <div className="rounded-full bg-red-100 p-3 dark:bg-red-900">
+                  <MdOutlineTimelapse className="h-6 w-6 text-red-500 dark:text-red-300" />
+                </div>
+              </div>
             </div>
-            <div className="rounded-full bg-red-100 p-3 dark:bg-red-900">
-              <MdOutlineTimelapse className="h-6 w-6 text-red-500 dark:text-red-300" />
-            </div>
-          </div>
-        </div>
+          </>
+        )}
 
         <div
           className="cursor-pointer rounded-lg border border-gray-200 bg-white p-4 shadow-sm transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700"
