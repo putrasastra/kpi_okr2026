@@ -4,7 +4,7 @@ export const DEFAULT_CONFIG: Config = {
   gajiPokok: "6000000",
   persenBonus: "40",
   targetPendapatan: "300000000",
-  targetRoas: "6",
+  targetRoas: "4",
   targetAnggaran: "50000000",
 
   weights: {
