@@ -1,3 +1,4 @@
+import { useConfig } from "@/hooks/useConfig"; // Import the API-integrated hook
 import type {
   Config,
   KpiWeights,
@@ -8,16 +9,41 @@ import React, { useEffect, useState } from "react";
 import AdminGuide from "./AdminGuide";
 
 interface AdminPanelProps {
-  initialConfig: Config;
-  saveConfig: (config: Config) => void;
-  loadConfig: () => void;
+  // Remove these props since we'll use the hook directly
+  // initialConfig: Config;
+  // saveConfig: (config: Config) => void;
+  // loadConfig: () => void;
 }
 
-const Toast = ({ message, show }: { message: string; show: boolean }) => (
-  <div
-    className={`fixed top-5 right-5 rounded-lg bg-green-600 px-6 py-3 text-white shadow-xl transition-opacity duration-300 ${show ? "opacity-100" : "pointer-events-none opacity-0"}`}
-  >
-    {message}
+const Toast = ({
+  message,
+  show,
+  type = "success",
+}: {
+  message: string;
+  show: boolean;
+  type?: "success" | "error" | "info";
+}) => {
+  const bgColors = {
+    success: "bg-green-600",
+    error: "bg-red-600",
+    info: "bg-blue-600",
+  };
+
+  return (
+    <div
+      className={`fixed top-5 right-5 rounded-lg ${bgColors[type]} z-50 px-6 py-3 text-white shadow-xl transition-opacity duration-300 ${
+        show ? "opacity-100" : "pointer-events-none opacity-0"
+      }`}
+    >
+      {message}
+    </div>
+  );
+};
+
+const LoadingSpinner = () => (
+  <div className="flex items-center justify-center">
+    <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent"></div>
   </div>
 );
 
@@ -44,23 +70,43 @@ const basicSettings = [
   { id: "targetAnggaran", label: "Anggaran Iklan (Maksimal)", unit: "Rp" },
 ] as const;
 
-const AdminPanel: React.FC<AdminPanelProps> = ({
-  initialConfig,
-  saveConfig,
-  loadConfig,
-}) => {
-  const [config, setConfig] = useState<Config>(initialConfig);
+const AdminPanel: React.FC<AdminPanelProps> = () => {
+  // Use the API-integrated hook
+  const {
+    config: apiConfig,
+    saveConfig: apiSaveConfig,
+    refreshConfig,
+    isLoaded,
+    isLoading,
+    error: apiError,
+    clearError,
+  } = useConfig();
+
+  const [localConfig, setLocalConfig] = useState<Config>(apiConfig);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
+  const [toastType, setToastType] = useState<"success" | "error" | "info">(
+    "success",
+  );
   const [isGuideVisible, setIsGuideVisible] = useState(false);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
 
+  // Update local config when API config changes
   useEffect(() => {
-    setConfig(initialConfig);
-  }, [initialConfig]);
+    setLocalConfig(apiConfig);
+    setHasUnsavedChanges(false);
+  }, [apiConfig]);
+
+  // Track changes to show unsaved indicator
+  useEffect(() => {
+    const hasChanges =
+      JSON.stringify(localConfig) !== JSON.stringify(apiConfig);
+    setHasUnsavedChanges(hasChanges);
+  }, [localConfig, apiConfig]);
 
   const handleSimpleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
-    setConfig((prev) => ({ ...prev, [id]: value }));
+    setLocalConfig((prev) => ({ ...prev, [id]: value }));
   };
 
   const handleNestedChange = <T extends "weights" | "roasConfig">(
@@ -68,13 +114,18 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
     field: keyof Config[T],
     value: string,
   ) => {
-    setConfig((prev) => ({
-      ...prev,
-      [section]: {
-        ...(prev[section] as object),
-        [field]: Number(value) || 0,
-      },
-    }));
+    setLocalConfig((prev) => {
+      // Ensure the section exists
+      const currentSection = prev[section] || {};
+
+      return {
+        ...prev,
+        [section]: {
+          ...currentSection,
+          [field]: Number(value) || 0,
+        },
+      };
+    });
   };
 
   const handleTierChange = (
@@ -83,20 +134,25 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
     field: keyof ScoreTier | keyof PerformanceCategory,
     value: string,
   ) => {
-    const updatedTiers = [...config[listName]].map((tier, i) => {
-      if (i !== index) return tier;
+    setLocalConfig((prev) => {
+      // Ensure the array exists
+      const currentList = prev[listName] || [];
 
-      const newTier = { ...tier };
-      if (field === "name") {
-        (newTier as PerformanceCategory).name = value;
-      } else {
-        // This works for 'threshold', 'score', and 'multiplier'
-        (newTier as any)[field] = Number(value) || 0;
-      }
-      return newTier;
+      const updatedTiers = [...currentList].map((tier, i) => {
+        if (i !== index) return tier;
+
+        // Ensure tier exists
+        const newTier = { ...tier };
+        if (field === "name") {
+          (newTier as PerformanceCategory).name = value;
+        } else {
+          (newTier as any)[field] = Number(value) || 0;
+        }
+        return newTier;
+      });
+
+      return { ...prev, [listName]: updatedTiers as any };
     });
-
-    setConfig((prev) => ({ ...prev, [listName]: updatedTiers as any }));
   };
 
   const addTier = (
@@ -108,7 +164,7 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
     } else {
       newTier = { threshold: 0, score: 0 };
     }
-    setConfig((prev) => ({
+    setLocalConfig((prev) => ({
       ...prev,
       [listName]: [...prev[listName], newTier],
     }));
@@ -118,34 +174,106 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
     listName: "revenueTiers" | "budgetTiers" | "performanceTiers",
     index: number,
   ) => {
-    const updatedTiers = [...config[listName]];
+    const updatedTiers = [...localConfig[listName]];
     updatedTiers.splice(index, 1);
-    setConfig((prev) => ({ ...prev, [listName]: updatedTiers }));
+    setLocalConfig((prev) => ({ ...prev, [listName]: updatedTiers }));
   };
 
-  const triggerToast = (message: string) => {
+  const triggerToast = (
+    message: string,
+    type: "success" | "error" | "info" = "success",
+  ) => {
     setToastMessage(message);
+    setToastType(type);
     setShowToast(true);
-    setTimeout(() => setShowToast(false), 3000);
+    setTimeout(() => setShowToast(false), 4000);
   };
 
-  const handleSave = () => {
-    saveConfig(config);
-    triggerToast("Pengaturan berhasil disimpan!");
+  const handleSave = async () => {
+    try {
+      console.log("Attempting to save config:", localConfig);
+
+      // Additional validation before save
+      if (!localConfig || typeof localConfig !== "object") {
+        throw new Error("Invalid configuration object");
+      }
+
+      await apiSaveConfig(localConfig);
+      console.log(localConfig, "saved");
+
+      triggerToast("Pengaturan berhasil disimpan ke server!", "success");
+    } catch (error) {
+      console.error("Failed to save config:", error);
+      const errorMessage =
+        error instanceof Error ? error.message : "Unknown error occurred";
+      triggerToast(`Gagal menyimpan: ${errorMessage}`, "error");
+    }
   };
 
-  const handleLoad = () => {
-    loadConfig();
-    triggerToast("Pengaturan terakhir berhasil dimuat.");
+  const handleLoad = async () => {
+    try {
+      await refreshConfig();
+      triggerToast("Pengaturan berhasil dimuat dari server.", "info");
+    } catch (error) {
+      console.error("Failed to load config:", error);
+      triggerToast("Gagal memuat dari server. Coba lagi.", "error");
+    }
+  };
+
+  const handleDiscardChanges = () => {
+    setLocalConfig(apiConfig);
+    triggerToast("Perubahan dibatalkan.", "info");
   };
 
   const inputClass =
-    "input-cell bg-yellow-50 font-medium w-full p-2 rounded border border-slate-300 focus:ring-2 focus:ring-blue-400 focus:outline-none";
+    "input-cell bg-yellow-50 font-medium w-full p-2 rounded border border-slate-300 focus:ring-2 focus:ring-blue-400 focus:outline-none disabled:bg-gray-100 disabled:cursor-not-allowed";
+
+  // Show loading state
+  if (!isLoaded) {
+    return (
+      <div className="mx-auto max-w-4xl">
+        <div className="rounded-xl bg-white p-6 shadow-lg">
+          <div className="flex items-center justify-center py-12">
+            <LoadingSpinner />
+            <span className="ml-3 text-slate-600">Memuat konfigurasi...</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-4xl">
       <div className="rounded-xl bg-white p-6 shadow-lg">
-        <Toast message={toastMessage} show={showToast} />
+        <Toast message={toastMessage} show={showToast} type={toastType} />
+
+        {/* Error Banner */}
+        {apiError && (
+          <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center">
+                <div className="text-red-800">
+                  <strong>Error:</strong> {apiError}
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  onClick={handleLoad}
+                  className="text-sm text-red-600 underline hover:text-red-800"
+                >
+                  Coba Lagi
+                </button>
+                <button
+                  onClick={clearError}
+                  className="text-red-400 hover:text-red-600"
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         <div className="mb-6 flex items-center justify-between border-b pb-4">
           <div>
             <h1 className="text-2xl font-bold text-slate-800">
@@ -154,6 +282,11 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
             <p className="mt-1 text-slate-600">
               Atur semua parameter, lalu klik "Simpan Pengaturan".
             </p>
+            {hasUnsavedChanges && (
+              <p className="mt-1 text-sm font-medium text-orange-600">
+                ⚠️ Ada perubahan yang belum disimpan
+              </p>
+            )}
           </div>
           <div className="flex items-center gap-3">
             <button
@@ -164,18 +297,47 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
             >
               {isGuideVisible ? "Sembunyikan Panduan" : "Lihat Panduan"}
             </button>
+
+            {hasUnsavedChanges && (
+              <button
+                onClick={handleDiscardChanges}
+                className="rounded-lg bg-gray-500 px-4 py-2 font-semibold text-white transition-colors hover:bg-gray-600"
+              >
+                Batal
+              </button>
+            )}
+
             <button
               onClick={handleLoad}
-              className="rounded-lg bg-slate-600 px-4 py-2 font-semibold text-white transition-colors hover:bg-slate-700"
+              disabled={isLoading}
+              className="rounded-lg bg-slate-600 px-4 py-2 font-semibold text-white transition-colors hover:bg-slate-700 disabled:cursor-not-allowed disabled:bg-slate-400"
             >
-              Muat
+              {isLoading ? <LoadingSpinner /> : "Muat Ulang"}
             </button>
+
             <button
               onClick={handleSave}
-              className="rounded-lg bg-green-600 px-4 py-2 font-semibold text-white transition-colors hover:bg-green-700"
+              disabled={isLoading || !hasUnsavedChanges}
+              className="rounded-lg bg-green-600 px-4 py-2 font-semibold text-white transition-colors hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-green-400"
             >
-              Simpan Pengaturan
+              {isLoading ? <LoadingSpinner /> : "Simpan Pengaturan"}
             </button>
+          </div>
+        </div>
+
+        {/* Connection Status */}
+        <div className="mb-4 flex items-center justify-between text-sm">
+          <div className="flex items-center gap-2">
+            <div
+              className={`h-2 w-2 rounded-full ${apiError ? "bg-red-500" : "bg-green-500"}`}
+            ></div>
+            <span className="text-slate-600">
+              {apiError ? "Tidak terhubung ke server" : "Terhubung ke server"}
+            </span>
+          </div>
+          <div className="text-slate-500">
+            ID: {localConfig.id} | Terakhir diperbarui:{" "}
+            {new Date(localConfig.updatedAt || "").toLocaleString("id-ID")}
           </div>
         </div>
 
@@ -193,8 +355,9 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
                       <input
                         type="text"
                         id={id}
-                        value={config[id]}
+                        value={localConfig[id]}
                         onChange={handleSimpleChange}
+                        disabled={isLoading}
                         className={inputClass}
                       />
                     </div>
@@ -211,7 +374,7 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
             Bobot KPI
           </h3>
           <div className="mb-6 grid grid-cols-3 gap-4">
-            {Object.keys(config.weights).map((key) => (
+            {Object.keys(localConfig.weights || {}).map((key) => (
               <div key={key}>
                 <label className="mb-1 block text-sm font-medium text-slate-600 capitalize">
                   {key}
@@ -219,7 +382,7 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
                 <div className="flex items-center">
                   <input
                     type="number"
-                    value={config.weights[key as keyof KpiWeights]}
+                    value={localConfig.weights[key as keyof KpiWeights]}
                     onChange={(e) =>
                       handleNestedChange(
                         "weights",
@@ -227,6 +390,7 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
                         e.target.value,
                       )
                     }
+                    disabled={isLoading}
                     className={inputClass}
                   />
                   <span className="ml-2 text-slate-500">%</span>
@@ -246,10 +410,11 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
               </label>
               <input
                 type="number"
-                value={config.roasConfig.maxScore}
+                value={localConfig.roasConfig.maxScore}
                 onChange={(e) =>
                   handleNestedChange("roasConfig", "maxScore", e.target.value)
                 }
+                disabled={isLoading}
                 className={inputClass}
               />
             </div>
@@ -259,7 +424,7 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
               </label>
               <input
                 type="number"
-                value={config.roasConfig.boosterPointsPer10Percent}
+                value={localConfig.roasConfig.boosterPointsPer10Percent}
                 onChange={(e) =>
                   handleNestedChange(
                     "roasConfig",
@@ -267,6 +432,7 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
                     e.target.value,
                   )
                 }
+                disabled={isLoading}
                 className={inputClass}
               />
             </div>
@@ -276,7 +442,7 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
               </label>
               <input
                 type="number"
-                value={config.roasConfig.boosterMaxPoints}
+                value={localConfig.roasConfig.boosterMaxPoints}
                 onChange={(e) =>
                   handleNestedChange(
                     "roasConfig",
@@ -284,6 +450,7 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
                     e.target.value,
                   )
                 }
+                disabled={isLoading}
                 className={inputClass}
               />
             </div>
@@ -295,7 +462,7 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
               <h3 className="text-md mb-2 font-semibold text-slate-700">
                 KPI 2: Jenjang Skor Pendapatan
               </h3>
-              {config.revenueTiers
+              {localConfig.revenueTiers
                 .sort((a, b) => b.threshold - a.threshold)
                 .map((tier, i) => (
                   <div key={i} className="mb-2 flex items-center gap-2">
@@ -311,6 +478,7 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
                           e.target.value,
                         )
                       }
+                      disabled={isLoading}
                       className={inputClass + " w-20"}
                     />
                     <span>% maka skor</span>
@@ -325,11 +493,13 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
                           e.target.value,
                         )
                       }
+                      disabled={isLoading}
                       className={inputClass + " w-20"}
                     />
                     <button
                       onClick={() => removeTier("revenueTiers", i)}
-                      className="text-red-500 hover:text-red-700"
+                      disabled={isLoading}
+                      className="text-red-500 hover:text-red-700 disabled:text-red-300"
                     >
                       &times;
                     </button>
@@ -337,17 +507,19 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
                 ))}
               <button
                 onClick={() => addTier("revenueTiers")}
-                className="mt-2 text-sm font-semibold text-blue-600 hover:text-blue-800"
+                disabled={isLoading}
+                className="mt-2 text-sm font-semibold text-blue-600 hover:text-blue-800 disabled:text-blue-300"
               >
                 + Tambah Jenjang
               </button>
             </div>
+
             {/* Budget Tiers */}
             <div>
               <h3 className="text-md mb-2 font-semibold text-slate-700">
                 KPI 3: Jenjang Skor Anggaran
               </h3>
-              {config.budgetTiers
+              {localConfig.budgetTiers
                 .sort((a, b) => a.threshold - b.threshold)
                 .map((tier, i) => (
                   <div key={i} className="mb-2 flex items-center gap-2">
@@ -363,6 +535,7 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
                           e.target.value,
                         )
                       }
+                      disabled={isLoading}
                       className={inputClass + " w-20"}
                     />
                     <span>% maka skor</span>
@@ -377,11 +550,13 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
                           e.target.value,
                         )
                       }
+                      disabled={isLoading}
                       className={inputClass + " w-20"}
                     />
                     <button
                       onClick={() => removeTier("budgetTiers", i)}
-                      className="text-red-500 hover:text-red-700"
+                      disabled={isLoading}
+                      className="text-red-500 hover:text-red-700 disabled:text-red-300"
                     >
                       &times;
                     </button>
@@ -389,7 +564,8 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
                 ))}
               <button
                 onClick={() => addTier("budgetTiers")}
-                className="mt-2 text-sm font-semibold text-blue-600 hover:text-blue-800"
+                disabled={isLoading}
+                className="mt-2 text-sm font-semibold text-blue-600 hover:text-blue-800 disabled:text-blue-300"
               >
                 + Tambah Jenjang
               </button>
@@ -401,7 +577,7 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
             <h3 className="text-md mb-2 font-semibold text-slate-700">
               Kategori Kinerja & Pengali Bonus
             </h3>
-            {config.performanceTiers
+            {localConfig.performanceTiers
               .sort((a, b) => b.threshold - a.threshold)
               .map((tier, i) => (
                 <div
@@ -420,6 +596,7 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
                         e.target.value,
                       )
                     }
+                    disabled={isLoading}
                     className={inputClass}
                   />
                   <input
@@ -434,6 +611,7 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
                         e.target.value,
                       )
                     }
+                    disabled={isLoading}
                     className={inputClass}
                   />
                   <div className="flex items-center">
@@ -449,12 +627,14 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
                           e.target.value,
                         )
                       }
+                      disabled={isLoading}
                       className={inputClass}
                     />
                     <span className="ml-2">x</span>
                     <button
                       onClick={() => removeTier("performanceTiers", i)}
-                      className="ml-4 text-red-500 hover:text-red-700"
+                      disabled={isLoading}
+                      className="ml-4 text-red-500 hover:text-red-700 disabled:text-red-300"
                     >
                       &times;
                     </button>
@@ -463,7 +643,8 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
               ))}
             <button
               onClick={() => addTier("performanceTiers")}
-              className="mt-2 text-sm font-semibold text-blue-600 hover:text-blue-800"
+              disabled={isLoading}
+              className="mt-2 text-sm font-semibold text-blue-600 hover:text-blue-800 disabled:text-blue-300"
             >
               + Tambah Kategori
             </button>

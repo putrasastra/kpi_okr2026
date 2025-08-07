@@ -1,4 +1,3 @@
-
 export interface ScoreTier {
   threshold: number; // e.g., for revenue 120 (%), for budget 80 (%)
   score: number; // e.g., 120
@@ -23,18 +22,22 @@ export interface PerformanceCategory {
 }
 
 export interface Config {
+  id?: string;
+  name?: string;
   gajiPokok: string;
   persenBonus: string;
   targetPendapatan: string;
   targetRoas: string;
   targetAnggaran: string;
-  
+
   // New dynamic configuration
   weights: KpiWeights;
   roasConfig: RoasConfig;
   revenueTiers: ScoreTier[];
   budgetTiers: ScoreTier[];
   performanceTiers: PerformanceCategory[];
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface PerformanceData {
@@ -53,11 +56,11 @@ export interface CalculationResult {
 
   revenueScore: number;
   budgetScore: number;
-  
+
   roasWeightedScore: number;
   revenueWeightedScore: number;
   budgetWeightedScore: number;
-  
+
   totalWeightedScore: number;
   performanceCategory: string;
   bonusMultiplier: number;
