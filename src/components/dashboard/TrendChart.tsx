@@ -51,19 +51,33 @@ const TrendChart: React.FC = () => {
     }
   }, [currentDivisionData?.employees, selectedEmployeeId]);
 
+  // Get employee history data
+  const getEmployeeHistory = () => {
+    if (!currentDivisionData?.history || !selectedEmployeeId) return [];
+
+    return currentDivisionData.history
+      .filter((h) => h.employeeId.toString() === selectedEmployeeId)
+      .sort((a, b) => a.id - b.id);
+  };
+
+  const employeeHistory = getEmployeeHistory();
+  const hasHistoryData = employeeHistory.length > 0;
+
   // Create and update chart
   useEffect(() => {
-    if (!chartRef.current || !selectedEmployeeId || !currentDivisionData)
+    if (
+      !chartRef.current ||
+      !selectedEmployeeId ||
+      !currentDivisionData ||
+      !hasHistoryData
+    ) {
+      // Destroy chart if no data
+      if (chartInstance.current) {
+        chartInstance.current.destroy();
+        chartInstance.current = null;
+      }
       return;
-
-    const data = currentDivisionData;
-    console.log(data);
-
-    // Get employee history and sort by date/id
-    const employeeHistory =
-      data.history
-        ?.filter((h) => h.employeeId.toString() === selectedEmployeeId)
-        ?.sort((a, b) => a.id - b.id) || [];
+    }
 
     const gridColor = "rgba(255, 255, 255, 0.1)";
     const tickColor = "#cbd5e1";
@@ -160,7 +174,12 @@ const TrendChart: React.FC = () => {
         chartInstance.current = null;
       }
     };
-  }, [currentDivisionData, selectedEmployeeId]);
+  }, [
+    currentDivisionData,
+    selectedEmployeeId,
+    hasHistoryData,
+    employeeHistory,
+  ]);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -214,20 +233,21 @@ const TrendChart: React.FC = () => {
       </div>
 
       <div className="rounded-lg bg-slate-50 p-4 dark:bg-slate-800">
-        <div style={{ height: "300px" }}>
-          <canvas ref={chartRef}></canvas>
-        </div>
-
-        {/* Show message if no history data */}
-        {(!currentDivisionData.history ||
-          currentDivisionData.history.filter(
-            (h) => h.employeeId.toString() === selectedEmployeeId,
-          ).length === 0) && (
-          <div className="absolute inset-0 flex items-center justify-center">
+        {hasHistoryData ? (
+          // Show chart when data is available
+          <div style={{ height: "300px" }}>
+            <canvas ref={chartRef}></canvas>
+          </div>
+        ) : (
+          // Show no data message when no history data
+          <div className="flex h-64 items-center justify-center">
             <div className="text-center">
               <div className="mb-2 text-slate-400">📈</div>
               <p className="text-slate-500 dark:text-slate-400">
                 Belum ada data historis untuk karyawan ini
+              </p>
+              <p className="mt-1 text-sm text-slate-400 dark:text-slate-500">
+                Pilih karyawan lain atau tambahkan data historis
               </p>
             </div>
           </div>
