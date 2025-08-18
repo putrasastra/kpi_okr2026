@@ -51,7 +51,7 @@ function LoginForm() {
       setError("Login gagal. Periksa kembali username dan password Anda.");
       setLoading(false);
     } else {
-      router.push("/ticket");
+      router.push("/calculator");
     }
   };
 

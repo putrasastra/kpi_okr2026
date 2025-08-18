@@ -1,5 +1,7 @@
 "use client";
 
+import DivisionSelector from "@/components/shared/DivisionSelector";
+import { AppContext } from "@/context/AppContext";
 import {
   Avatar,
   Dropdown,
@@ -16,10 +18,9 @@ import { useTheme } from "next-themes";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import {
   HiCalculator,
-  HiCog,
   HiHome,
   HiMoon,
   HiOutlineLogout,
@@ -27,6 +28,8 @@ import {
 } from "react-icons/hi";
 
 export function NavbarComponent() {
+  const { divisions, currentDivision, setCurrentDivision } =
+    useContext(AppContext);
   const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
   const { theme, setTheme } = useTheme();
@@ -153,26 +156,17 @@ export function NavbarComponent() {
               }`}
             >
               <HiCalculator className="h-5 w-5" />
-              Calc
+              Calculator
               {mounted && isActive("/calculator") && (
                 <span className="absolute -bottom-2.5 hidden h-1 w-full rounded-full bg-white md:block" />
               )}
             </Link>
             {session?.user.role == "ROLE_ADMIN" && (
-              <Link
-                href="/settings"
-                className={`relative flex items-center gap-2 px-2 py-3 ${
-                  isActive("/settings")
-                    ? "rounded-md bg-white/25 md:bg-transparent md:px-0 dark:bg-blue-700/25 md:dark:bg-transparent"
-                    : ""
-                }`}
-              >
-                <HiCog className="h-5 w-5" />
-                Settings
-                {mounted && isActive("/settings") && (
-                  <span className="absolute -bottom-2.5 hidden h-1 w-full rounded-full bg-white md:block" />
-                )}
-              </Link>
+              <DivisionSelector
+                divisions={divisions}
+                currentDivision={currentDivision}
+                onChange={setCurrentDivision}
+              />
             )}
           </>
         )}

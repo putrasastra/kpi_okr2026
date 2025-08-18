@@ -1,8 +1,41 @@
 "use client";
 
-import Calculator from "@/components/Calculator";
-import { useConfig } from "@/hooks/useConfig";
+import AdminView from "@/components/admin/AdminView";
+import ManagementView from "@/components/admin/ManagementView";
+import CalculatorView from "@/components/calculator/CalculatorView";
+import DashboardView from "@/components/dashboard/DashboardView";
+import Tabs from "@/components/shared/Tabs";
+import { AppContext } from "@/context/AppContext";
+import { View } from "@/types";
+import { useContext, useState } from "react";
 export default function Home() {
-  const { config, saveConfig, loadConfig, isLoaded } = useConfig();
-  return <Calculator config={config} />;
+  const [activeView, setActiveView] = useState<View>(View.Calculator);
+  const { currentDivisionData } = useContext(AppContext);
+
+  const renderView = () => {
+    switch (activeView) {
+      case View.Dashboard:
+        return <DashboardView />;
+      case View.Admin:
+        return <AdminView />;
+      case View.Management:
+        return <ManagementView />;
+      case View.Calculator:
+      default:
+        return <CalculatorView />;
+    }
+  };
+  // const { config, saveConfig, loadConfig, isLoaded } = useConfig();
+  return (
+    <>
+      <div className="container mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
+        <Tabs
+          activeView={activeView}
+          setActiveView={setActiveView}
+          bonusCalculationMethod={currentDivisionData.bonusCalculationMethod}
+        />
+        <main className="mt-8">{renderView()}</main>
+      </div>
+    </>
+  );
 }
