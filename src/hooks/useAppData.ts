@@ -2,9 +2,10 @@ import axiosInstance from "@/components/providers/axios-instance";
 import { useCallback, useEffect, useState } from "react";
 import { AppData } from "../types";
 
+const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 // API Configuration
 const API_CONFIG = {
-  BASE_URL: "http://localhost:8083",
+  BASE_URL: BASE_URL,
   ENDPOINT: "/api/secure/v1/kpi_config/get_all_division",
 };
 

@@ -28,7 +28,6 @@ interface Error {
 
 // API Configuration
 const KPI_DIVISION_API = {
-  BASE_URL: "http://localhost:8083",
   ENDPOINTS: {
     GET_ALL: "/secure/v1/kpi_division/get",
     CREATE: "/secure/v1/kpi_division/create",

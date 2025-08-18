@@ -45,7 +45,6 @@ interface Error {
 
 // API Configuration
 const KPI_CONFIG_API = {
-  BASE_URL: "http://localhost:8083",
   ENDPOINTS: {
     GET_ALL_DIVISION: "/secure/v1/kpi_config/get_all_division",
     GET_BY_ID: "/secure/v1/kpi_config/get",
