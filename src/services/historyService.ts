@@ -100,7 +100,6 @@ interface Error {
 
 // API Configuration
 const KPI_HISTORY_API = {
-  BASE_URL: "http://localhost:8083",
   ENDPOINTS: {
     CREATE: "/secure/v1/kpi_history/create",
     GET_BY_ID: "/secure/v1/kpi_history/get", // Assumed endpoint

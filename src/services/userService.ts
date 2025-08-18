@@ -34,7 +34,6 @@ interface Error {
 
 // API Configuration
 const KPI_EMPLOYEE_API = {
-  BASE_URL: "http://localhost:8083",
   ENDPOINTS: {
     SEARCH_BY_USERNAME: "/secure/v1/kpi_employee/search_by_username",
     CREATE: "/secure/v1/kpi_employee/create",

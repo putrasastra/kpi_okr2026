@@ -42,7 +42,6 @@ interface Error {
 
 // API Configuration
 const KPI_BONUS_SCHEMA_API = {
-  BASE_URL: "http://localhost:8083",
   ENDPOINTS: {
     GET_BY_DIVISION_ID: "/secure/v1/kpi_bonus_schema/get_by_division_id",
     CREATE: "/secure/v1/kpi_bonus_schema/create",

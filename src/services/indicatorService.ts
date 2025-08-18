@@ -30,7 +30,6 @@ interface ApiError {
 
 // API Configuration
 const KPI_INDICATOR_API = {
-  BASE_URL: "http://localhost:8083",
   ENDPOINTS: {
     CREATE: "/api/secure/v1/kpi_indicator/create",
     UPDATE: "/api/secure/v1/kpi_indicator/update",
