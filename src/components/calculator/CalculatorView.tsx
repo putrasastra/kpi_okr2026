@@ -8,6 +8,7 @@ import React, {
 } from "react";
 import { AppContext } from "../../context/AppContext";
 
+import { uploadFile, UploadOptions } from "@/services/file-services";
 import KpiHistoryService, {
   KpiHistoryDetail,
   KpiHistoryRequest,
@@ -35,6 +36,7 @@ const CalculatorView: React.FC = () => {
   // Local state for API operations
   const [isApiLoading, setIsApiLoading] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
+  const [uploadProgress, setUploadProgress] = useState<number>(0);
 
   // Safe destructuring with fallbacks
   const {
@@ -81,6 +83,7 @@ const CalculatorView: React.FC = () => {
     setRealisasiInputs({});
     setResults(null);
     setApiError(null);
+    setUploadProgress(0);
     hasInitializedEmployee.current = employees.length > 0;
   }, [currentDivision]);
 
@@ -181,6 +184,24 @@ const CalculatorView: React.FC = () => {
     return details;
   };
 
+  // Helper function to convert data URI to Blob
+  const dataURItoBlob = (dataURI: string): Blob => {
+    const byteString = atob(dataURI.split(",")[1]);
+    const mimeString = dataURI.split(",")[0].split(":")[1].split(";")[0];
+    const ab = new ArrayBuffer(byteString.length);
+    const ia = new Uint8Array(ab);
+    for (let i = 0; i < byteString.length; i++) {
+      ia[i] = byteString.charCodeAt(i);
+    }
+    return new Blob([ab], { type: mimeString });
+  };
+
+  // Helper function to create File from Blob
+  const createPdfFile = (pdfDataUri: string, fileName: string): File => {
+    const blob = dataURItoBlob(pdfDataUri);
+    return new File([blob], fileName, { type: "application/pdf" });
+  };
+
   const handleSaveResult = async () => {
     if (!selectedEmployeeId || !results) {
       alert("Silakan pilih staff dan hitung bonus terlebih dahulu.");
@@ -199,34 +220,11 @@ const CalculatorView: React.FC = () => {
 
     setIsApiLoading(true);
     setApiError(null);
+    setUploadProgress(0);
 
     try {
-      // Prepare history data for API
-      const performanceLevel = getPerformanceLevel(results.grandTotalPoin);
-      const kpiDetails = createKpiDetails(results);
-
-      const historyData: KpiHistoryRequest = {
-        user_id: selectedEmployee.id,
-        division_id: divisionId,
-        total_points: results.grandTotalPoin,
-        total_omset: results.totalOmsetRealisasi || 0, // Adjust based on your calculation result structure
-        bonus_amount: results.finalBonus,
-        performance_level: performanceLevel,
-        details: kpiDetails,
-      };
-
-      // Validate data before sending
-      // const validationErrors = historyService.validateHistoryData(historyData);
-      // if (validationErrors.length > 0) {
-      //   setApiError(`Validation errors: ${validationErrors.join(", ")}`);
-      //   return;
-      // }
-
-      // Call API to save history
-      console.log("🚀 Saving KPI history:", historyData);
-      await historyService.create(historyData);
-
-      // Generate PDF for local storage (optional)
+      // Step 1: Generate PDF
+      console.log("📄 Generating PDF...");
       const pdfDataUri = await generatePdfDataUri(
         currentDivisionData,
         results,
@@ -234,7 +232,53 @@ const CalculatorView: React.FC = () => {
         currentDivision,
       );
 
-      // Create new history entry for local state
+      // Step 2: Convert PDF to File and upload
+      const currentDate = new Date().toISOString().split("T")[0];
+      const sanitizedEmployeeName = selectedEmployee.name.replace(
+        /[^a-zA-Z0-9]/g,
+        "_",
+      );
+      const fileName = `KPI_Report_${currentDivision}_${sanitizedEmployeeName}_${currentDate}.pdf`;
+
+      console.log("📤 Uploading PDF to S3...");
+      const pdfFile = createPdfFile(pdfDataUri, fileName);
+
+      const uploadOptions: UploadOptions = {
+        onUploadProgress: (progressEvent: any) => {
+          const percentCompleted = Math.round(
+            (progressEvent.loaded * 100) / progressEvent.total,
+          );
+          setUploadProgress(percentCompleted);
+          console.log(`Upload progress: ${percentCompleted}%`);
+        },
+      };
+
+      const uploadResponse = await uploadFile(pdfFile, uploadOptions);
+      const uploadedFileName =
+        uploadResponse.data?.filename || uploadResponse.filename;
+
+      console.log("✅ PDF uploaded successfully:", uploadedFileName);
+
+      // Step 3: Prepare history data for API
+      const performanceLevel = getPerformanceLevel(results.grandTotalPoin);
+      const kpiDetails = createKpiDetails(results);
+
+      const historyData: KpiHistoryRequest = {
+        user_id: selectedEmployee.id,
+        division_id: divisionId,
+        total_points: results.grandTotalPoin,
+        total_omset: results.totalOmsetRealisasi || 0,
+        bonus_amount: results.finalBonus,
+        performance_level: performanceLevel,
+        pdf_url: uploadedFileName, // Add the uploaded PDF URL
+        details: kpiDetails,
+      };
+
+      // Step 4: Call API to save history
+      console.log("💾 Saving KPI history to database...");
+      await historyService.create(historyData);
+
+      // Step 5: Create new history entry for local state
       const newHistoryEntry: HistoryEntry = {
         id: Date.now(),
         employeeId: selectedEmployee.id,
@@ -248,10 +292,10 @@ const CalculatorView: React.FC = () => {
         bonus: results.finalBonus,
         results: results,
         pdfDataUri: pdfDataUri,
-        // performanceLevel: performanceLevel,
+        // pdfUrl: uploadedFileName,
       };
 
-      // Update local state
+      // Step 6: Update local state
       setAppData((prevData) => {
         if (!prevData) {
           return {
@@ -284,11 +328,12 @@ const CalculatorView: React.FC = () => {
         };
       });
 
+      setUploadProgress(100);
       alert(
-        `Hasil untuk ${selectedEmployee.name} berhasil disimpan ke database!`,
+        `✅ Hasil untuk ${selectedEmployee.name} berhasil disimpan ke database dan PDF telah diupload ke cloud storage!`,
       );
 
-      // Clear results after successful save (optional)
+      // Optional: Clear results after successful save
       // setResults(null);
       // setRealisasiInputs({});
     } catch (error) {
@@ -296,9 +341,15 @@ const CalculatorView: React.FC = () => {
         error instanceof Error ? error.message : "Failed to save history";
       setApiError(errorMessage);
       console.error("❌ Error saving result:", error);
-      alert("Gagal menyimpan hasil ke database. Silakan coba lagi.");
+
+      if (error instanceof Error && error.message.includes("upload")) {
+        alert("Gagal mengupload PDF ke cloud storage. Silakan coba lagi.");
+      } else {
+        alert("Gagal menyimpan hasil ke database. Silakan coba lagi.");
+      }
     } finally {
       setIsApiLoading(false);
+      setUploadProgress(0);
     }
   };
 
@@ -429,6 +480,24 @@ const CalculatorView: React.FC = () => {
         </div>
       )}
 
+      {/* Upload Progress Display */}
+      {isApiLoading && uploadProgress > 0 && (
+        <div className="mb-4 rounded-lg bg-blue-50 p-4 dark:bg-blue-900/20">
+          <div className="mb-2 flex items-center justify-between">
+            <p className="text-blue-700 dark:text-blue-300">
+              {uploadProgress < 100 ? "Mengupload PDF..." : "Upload selesai!"}
+            </p>
+            <span className="font-medium text-blue-600">{uploadProgress}%</span>
+          </div>
+          <div className="h-2 w-full rounded-full bg-blue-200 dark:bg-blue-800">
+            <div
+              className="h-2 rounded-full bg-blue-600 transition-all duration-300"
+              style={{ width: `${uploadProgress}%` }}
+            ></div>
+          </div>
+        </div>
+      )}
+
       <div className="mb-8 max-w-md rounded-lg bg-white p-4 shadow-sm dark:bg-slate-800">
         <label
           htmlFor="employee-selector"
@@ -504,7 +573,9 @@ const CalculatorView: React.FC = () => {
                 {isApiLoading ? (
                   <>
                     <div className="h-4 w-4 animate-spin rounded-full border-b-2 border-white"></div>
-                    Menyimpan...
+                    {uploadProgress > 0
+                      ? `Uploading ${uploadProgress}%`
+                      : "Menyimpan..."}
                   </>
                 ) : (
                   <>

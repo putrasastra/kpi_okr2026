@@ -161,7 +161,8 @@ export function NavbarComponent() {
                 <span className="absolute -bottom-2.5 hidden h-1 w-full rounded-full bg-white md:block" />
               )}
             </Link>
-            {session?.user.role == "ROLE_ADMIN" && (
+            {(session?.user.role == "ROLE_ADMIN" ||
+              session?.user.role == "ROLE_DISTRIBUTOR") && (
               <DivisionSelector
                 divisions={divisions}
                 currentDivision={currentDivision}

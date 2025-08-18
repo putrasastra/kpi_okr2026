@@ -1,3 +1,4 @@
+import { getFileUrlS3 } from "@/services/file-services";
 import KpiHistoryService, {
   HistoryTableEntry,
 } from "@/services/historyService";
@@ -327,7 +328,20 @@ const HistoryTable: React.FC = () => {
                     </td>
                   )}
                   <td className="px-4 py-4 text-center text-sm">
-                    <span className="text-xs text-gray-400">Not Available</span>
+                    {record.pdf_url ? (
+                      <a
+                        href={getFileUrlS3(record.pdf_url)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-600 hover:underline"
+                      >
+                        Download PDF
+                      </a>
+                    ) : (
+                      <span className="text-xs text-gray-400">
+                        Not Available
+                      </span>
+                    )}
                   </td>
                   <td className="px-4 py-4 text-right text-sm font-medium">
                     <button
