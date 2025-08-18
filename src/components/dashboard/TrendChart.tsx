@@ -1,9 +1,11 @@
 import {
+  BarController,
   BarElement,
   CategoryScale,
   Chart as ChartJS,
   Legend,
   LinearScale,
+  LineController,
   LineElement,
   PointElement,
   Title,
@@ -12,11 +14,13 @@ import {
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { AppContext } from "../../context/AppContext";
 
-// Register Chart.js components (including LineElement and PointElement for line charts)
+// Register Chart.js components (including LineController for line charts)
 ChartJS.register(
   CategoryScale,
   LinearScale,
+  BarController,
   BarElement,
+  LineController,
   LineElement,
   PointElement,
   Title,
@@ -26,35 +30,40 @@ ChartJS.register(
 
 const TrendChart: React.FC = () => {
   const chartRef = useRef<HTMLCanvasElement>(null);
-  const chartInstance = useRef<any>(null);
+  const chartInstance = useRef<ChartJS | null>(null);
   const { currentDivisionData } = useContext(AppContext);
 
   console.log(currentDivisionData, "000");
 
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<string>(
-    currentDivisionData.employees[0]?.id.toString() || "",
+    currentDivisionData?.employees?.[0]?.id.toString() || "",
   );
 
+  // Update selected employee when division data changes
   useEffect(() => {
     if (
-      currentDivisionData.employees.length > 0 &&
+      currentDivisionData?.employees?.length > 0 &&
       !currentDivisionData.employees.find(
         (e) => e.id.toString() === selectedEmployeeId,
       )
     ) {
       setSelectedEmployeeId(currentDivisionData.employees[0].id.toString());
     }
-  }, [currentDivisionData.employees, selectedEmployeeId]);
+  }, [currentDivisionData?.employees, selectedEmployeeId]);
 
+  // Create and update chart
   useEffect(() => {
-    if (!chartRef.current || !selectedEmployeeId) return;
+    if (!chartRef.current || !selectedEmployeeId || !currentDivisionData)
+      return;
 
     const data = currentDivisionData;
     console.log(data);
 
-    const employeeHistory = data.history
-      .filter((h) => h.employeeId.toString() === selectedEmployeeId)
-      .sort((a, b) => a.id - b.id);
+    // Get employee history and sort by date/id
+    const employeeHistory =
+      data.history
+        ?.filter((h) => h.employeeId.toString() === selectedEmployeeId)
+        ?.sort((a, b) => a.id - b.id) || [];
 
     const gridColor = "rgba(255, 255, 255, 0.1)";
     const tickColor = "#cbd5e1";
@@ -69,14 +78,21 @@ const TrendChart: React.FC = () => {
           borderColor: "rgb(75, 192, 192)",
           backgroundColor: "rgb(75, 192, 192)",
           tension: 0.1,
+          pointBackgroundColor: "rgb(75, 192, 192)",
+          pointBorderColor: "rgb(75, 192, 192)",
+          pointHoverBackgroundColor: "rgb(75, 192, 192)",
+          pointHoverBorderColor: "rgb(75, 192, 192)",
         },
       ],
     };
 
+    // Destroy existing chart instance
     if (chartInstance.current) {
       chartInstance.current.destroy();
+      chartInstance.current = null;
     }
 
+    // Create new chart
     chartInstance.current = new ChartJS(chartRef.current, {
       type: "line",
       data: chartData,
@@ -86,10 +102,20 @@ const TrendChart: React.FC = () => {
             beginAtZero: true,
             grid: { color: gridColor },
             ticks: { color: tickColor },
+            title: {
+              display: true,
+              text: "Total Poin",
+              color: tickColor,
+            },
           },
           x: {
             grid: { color: gridColor },
             ticks: { color: tickColor },
+            title: {
+              display: true,
+              text: "Periode",
+              color: tickColor,
+            },
           },
         },
         plugins: {
@@ -98,18 +124,70 @@ const TrendChart: React.FC = () => {
               color: tickColor,
             },
           },
+          tooltip: {
+            mode: "index",
+            intersect: false,
+            callbacks: {
+              label: function (context) {
+                return `${context.dataset.label}: ${context.parsed.y.toFixed(2)} poin`;
+              },
+            },
+          },
         },
         responsive: true,
         maintainAspectRatio: false,
+        interaction: {
+          mode: "nearest",
+          axis: "x",
+          intersect: false,
+        },
+        elements: {
+          point: {
+            radius: 4,
+            hoverRadius: 6,
+          },
+          line: {
+            borderWidth: 2,
+          },
+        },
       },
     });
 
+    // Cleanup function
+    return () => {
+      if (chartInstance.current) {
+        chartInstance.current.destroy();
+        chartInstance.current = null;
+      }
+    };
+  }, [currentDivisionData, selectedEmployeeId]);
+
+  // Cleanup on unmount
+  useEffect(() => {
     return () => {
       if (chartInstance.current) {
         chartInstance.current.destroy();
       }
     };
-  }, [currentDivisionData, selectedEmployeeId]);
+  }, []);
+
+  // Handle case when no data is available
+  if (
+    !currentDivisionData ||
+    !currentDivisionData.employees ||
+    currentDivisionData.employees.length === 0
+  ) {
+    return (
+      <div className="flex h-64 items-center justify-center rounded-lg bg-slate-50 dark:bg-slate-800">
+        <div className="text-center">
+          <div className="mb-2 text-slate-500 dark:text-slate-400">📊</div>
+          <p className="text-slate-600 dark:text-slate-300">
+            Tidak ada data karyawan tersedia
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -122,7 +200,7 @@ const TrendChart: React.FC = () => {
         </label>
         <select
           id="trend-employee-selector"
-          className="w-full rounded-lg border-none bg-slate-100 p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:bg-slate-700"
+          className="w-full rounded-lg border-none bg-slate-100 p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:bg-slate-700 dark:text-slate-200"
           value={selectedEmployeeId}
           onChange={(e) => setSelectedEmployeeId(e.target.value)}
           disabled={currentDivisionData.employees.length === 0}
@@ -134,8 +212,26 @@ const TrendChart: React.FC = () => {
           ))}
         </select>
       </div>
-      <div style={{ height: "300px" }}>
-        <canvas ref={chartRef}></canvas>
+
+      <div className="rounded-lg bg-slate-50 p-4 dark:bg-slate-800">
+        <div style={{ height: "300px" }}>
+          <canvas ref={chartRef}></canvas>
+        </div>
+
+        {/* Show message if no history data */}
+        {(!currentDivisionData.history ||
+          currentDivisionData.history.filter(
+            (h) => h.employeeId.toString() === selectedEmployeeId,
+          ).length === 0) && (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="text-center">
+              <div className="mb-2 text-slate-400">📈</div>
+              <p className="text-slate-500 dark:text-slate-400">
+                Belum ada data historis untuk karyawan ini
+              </p>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
