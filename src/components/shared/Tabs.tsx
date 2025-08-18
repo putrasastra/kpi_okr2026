@@ -79,16 +79,17 @@ const Tabs: React.FC<TabsProps> = ({
             </TabButton>
           )}
 
-          {role === "ROLE_ADMIN" && (
-            <TabButton
-              view={View.Management}
-              activeView={activeView}
-              onClick={setActiveView}
-              icon={<Database className="h-5 w-5" />}
-            >
-              Manajemen
-            </TabButton>
-          )}
+          {role === "ROLE_ADMIN" ||
+            (role === "ROLE_DISTRIBUTOR" && (
+              <TabButton
+                view={View.Management}
+                activeView={activeView}
+                onClick={setActiveView}
+                icon={<Database className="h-5 w-5" />}
+              >
+                Manajemen
+              </TabButton>
+            ))}
         </nav>
       )}
     </div>
