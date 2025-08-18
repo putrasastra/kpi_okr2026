@@ -45,6 +45,7 @@ export interface HistoryTableEntry {
   total_points: number;
   bonus_amount: number;
   performance_level: string;
+  pdf_url: string;
   created_at: string;
 }
 
@@ -62,6 +63,7 @@ interface KpiHistoryRequest {
   total_omset: number;
   bonus_amount: number;
   performance_level: string;
+  pdf_url: string;
   details: KpiHistoryDetail[];
 }
 
