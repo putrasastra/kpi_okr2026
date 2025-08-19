@@ -669,6 +669,29 @@ const SchemeManager: React.FC = () => {
           >
             <div>
               <label
+                htmlFor="indicator-name"
+                className="block cursor-pointer text-sm font-medium text-slate-600 dark:text-slate-300"
+              >
+                Nama indikator
+              </label>
+              <input
+                id="indicator-name"
+                type="text"
+                value={indicatorForm.name}
+                onChange={(e) =>
+                  setIndicatorForm((prev) => ({
+                    ...prev,
+                    name: e.target.value,
+                  }))
+                }
+                disabled={!appData || !currentDivisionData}
+                required
+                step="any"
+                className="mt-1 w-full rounded-lg border-none bg-white p-2 transition focus:ring-2 focus:ring-blue-500 focus:outline-none dark:bg-slate-700"
+              />
+            </div>
+            <div>
+              <label
                 htmlFor="indicator-threshold"
                 className="block cursor-pointer text-sm font-medium text-slate-600 dark:text-slate-300"
               >

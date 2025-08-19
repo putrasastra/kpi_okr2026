@@ -1,4 +1,5 @@
 import KpiConfigService from "@/services/configService";
+import KpiDivisionService from "@/services/divisionService";
 import { Edit, Trash2 } from "lucide-react";
 import React, {
   useCallback,
@@ -47,6 +48,7 @@ const KpiManager: React.FC = () => {
     divisions,
     isLoading: contextLoading,
     error: contextError,
+    refreshData,
   } = useContext(AppContext);
 
   // Initialize KPI service
@@ -163,7 +165,7 @@ const KpiManager: React.FC = () => {
   }, [isEditing]);
 
   const handleMethodChange = useCallback(
-    (newMethod: "OMSET_BASED" | "POINTS_BASED" | "NON_SALES") => {
+    async (newMethod: "OMSET_BASED" | "POINTS_BASED" | "NON_SALES") => {
       if (newMethod === bonusCalculationMethod) return;
 
       if (!appData || !appData[currentDivision]) {
@@ -177,6 +179,13 @@ const KpiManager: React.FC = () => {
           : `Mengubah metode ini akan MENGHAPUS semua skema bonus yang ada untuk divisi ini. Anda harus membuat ulang skema bonus yang sesuai (berbasis poin atau omset). Lanjutkan?`;
 
       if (window.confirm(confirmationMessage)) {
+        let divisionService = new KpiDivisionService();
+
+        await divisionService.update(divisionId, {
+          name: currentDivisionData.name,
+          bonus_calculation_method: newMethod,
+        });
+
         setAppData((prev) => {
           if (!prev || !prev[currentDivision]) {
             return prev || {};
@@ -197,6 +206,8 @@ const KpiManager: React.FC = () => {
             },
           };
         });
+
+        refreshData();
       }
     },
     [bonusCalculationMethod, currentDivision, setAppData, appData],

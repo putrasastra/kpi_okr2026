@@ -165,7 +165,12 @@ class KpiBonusSchemaService {
     }
 
     // Validate scheme_type against known values
-    const validSchemeTypes = ["ADVERTISER", "PUBLISHER", "AGENCY"]; // Add more as needed
+    const validSchemeTypes = [
+      "ADVERTISER",
+      "PUBLISHER",
+      "AGENCY",
+      "POINTS_BASED",
+    ]; // Add more as needed
     if (
       data.scheme_type &&
       !validSchemeTypes.includes(data.scheme_type.toUpperCase())

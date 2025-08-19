@@ -31,11 +31,11 @@ interface ApiError {
 // API Configuration
 const KPI_INDICATOR_API = {
   ENDPOINTS: {
-    CREATE: "/api/secure/v1/kpi_indicator/create",
-    UPDATE: "/api/secure/v1/kpi_indicator/update",
-    DELETE: "/api/secure/v1/kpi_indicator/delete",
-    GET: "/api/secure/v1/kpi_indicator/get",
-    GET_ALL: "/api/secure/v1/kpi_indicator/get_all",
+    CREATE: "/secure/v1/kpi_indicator/create",
+    UPDATE: "/secure/v1/kpi_indicator/update",
+    DELETE: "/secure/v1/kpi_indicator/delete",
+    GET: "/secure/v1/kpi_indicator/get",
+    GET_ALL: "/secure/v1/kpi_indicator/get_all",
   },
 };
 
