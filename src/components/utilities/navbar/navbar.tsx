@@ -162,7 +162,8 @@ export function NavbarComponent() {
               )}
             </Link>
             {(session?.user.role == "ROLE_ADMIN" ||
-              session?.user.role == "ROLE_DISTRIBUTOR") && (
+              session?.user.role == "ROLE_DISTRIBUTOR" ||
+              session?.user.role == "ROLE_HRD") && (
               <DivisionSelector
                 divisions={divisions}
                 currentDivision={currentDivision}

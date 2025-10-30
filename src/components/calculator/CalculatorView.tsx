@@ -558,7 +558,9 @@ const CalculatorView: React.FC = () => {
           </button>
 
           {session &&
-            (role === "ROLE_ADMIN" || role === "ROLE_DISTRIBUTOR") && (
+            (role === "ROLE_ADMIN" ||
+              role === "ROLE_DISTRIBUTOR" ||
+              role === "ROLE_HRD") && (
               <button
                 onClick={handleSaveResult}
                 disabled={

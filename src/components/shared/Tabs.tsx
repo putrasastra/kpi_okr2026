@@ -68,7 +68,9 @@ const Tabs: React.FC<TabsProps> = ({
             Dashboard & Riwayat
           </TabButton>
 
-          {(role === "ROLE_ADMIN" || role === "ROLE_DISTRIBUTOR") && (
+          {(role === "ROLE_ADMIN" ||
+            role === "ROLE_DISTRIBUTOR" ||
+            role === "ROLE_HRD") && (
             <TabButton
               view={View.Admin}
               activeView={activeView}
@@ -79,7 +81,9 @@ const Tabs: React.FC<TabsProps> = ({
             </TabButton>
           )}
 
-          {(role === "ROLE_ADMIN" || role === "ROLE_DISTRIBUTOR") && (
+          {(role === "ROLE_ADMIN" ||
+            role === "ROLE_DISTRIBUTOR" ||
+            role === "ROLE_HRD") && (
             <TabButton
               view={View.Management}
               activeView={activeView}
