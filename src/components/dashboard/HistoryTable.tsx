@@ -269,7 +269,10 @@ const HistoryTable: React.FC = () => {
           <thead className="border-b-2 border-slate-200 dark:border-slate-700">
             <tr>
               <th className="px-4 pb-3 text-left text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
-                Tanggal
+                Bulan-Tahun KPI
+              </th>
+              <th className="px-4 pb-3 text-left text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                Tanggal dibuat
               </th>
               <th className="px-4 pb-3 text-left text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
                 Staff
@@ -303,6 +306,9 @@ const HistoryTable: React.FC = () => {
                   key={record.id}
                   className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-700/50"
                 >
+                  <td className="px-4 py-4 text-sm text-slate-500 dark:text-slate-400">
+                    {record.kpi_month_year}
+                  </td>
                   <td className="px-4 py-4 text-sm text-slate-500 dark:text-slate-400">
                     {formatDate(record.created_at)}
                   </td>

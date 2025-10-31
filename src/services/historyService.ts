@@ -39,7 +39,7 @@ interface DashboardSummaryResponse {
 
 export interface HistoryTableEntry {
   id: number;
-  tanggal: string;
+  kpi_month_year: string;
   staff_name: string;
   username: string;
   total_points: number;
@@ -64,6 +64,7 @@ interface KpiHistoryRequest {
   bonus_amount: number;
   performance_level: string;
   pdf_url: string;
+  history_date: string;
   details: KpiHistoryDetail[];
 }
 

@@ -37,6 +37,9 @@ const CalculatorView: React.FC = () => {
   const [isApiLoading, setIsApiLoading] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
   const [uploadProgress, setUploadProgress] = useState<number>(0);
+  const [kpiDate, setKpiDate] = useState<string>(
+    new Date().toISOString().split("T")[0],
+  );
 
   // Safe destructuring with fallbacks
   const {
@@ -272,6 +275,7 @@ const CalculatorView: React.FC = () => {
         performance_level: performanceLevel,
         pdf_url: uploadedFileName, // Add the uploaded PDF URL
         details: kpiDetails,
+        history_date: kpiDate,
       };
 
       // Step 4: Call API to save history
@@ -498,30 +502,52 @@ const CalculatorView: React.FC = () => {
         </div>
       )}
 
-      <div className="mb-8 max-w-md rounded-lg bg-white p-4 shadow-sm dark:bg-slate-800">
-        <label
-          htmlFor="employee-selector"
-          className="mb-2 block text-sm font-medium text-slate-600 dark:text-slate-300"
-        >
-          Pilih Staff untuk Dinilai:
-        </label>
-        <select
-          id="employee-selector"
-          className="w-full rounded-lg border-none bg-slate-100 p-3 text-slate-700 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:bg-slate-700 dark:text-slate-200"
-          value={selectedEmployeeId}
-          onChange={(e) => setSelectedEmployeeId(e.target.value)}
-          disabled={employees.length === 0 || isApiLoading}
-        >
-          {employees.length === 0 ? (
-            <option value="">Tidak ada karyawan</option>
-          ) : (
-            employees.map((emp) => (
-              <option key={emp.id} value={emp.id}>
-                {emp.name}
-              </option>
-            ))
-          )}
-        </select>
+      <div className="mb-8 flex max-w-md gap-x-5">
+        <div className="rounded-lg bg-white p-4 shadow-sm dark:bg-slate-800">
+          <label
+            htmlFor="employee-selector"
+            className="mb-2 block text-sm font-medium text-slate-600 dark:text-slate-300"
+          >
+            Pilih Staff untuk Dinilai:
+          </label>
+          <select
+            id="employee-selector"
+            className="w-full rounded-lg border-none bg-slate-100 p-3 text-slate-700 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:bg-slate-700 dark:text-slate-200"
+            value={selectedEmployeeId}
+            onChange={(e) => setSelectedEmployeeId(e.target.value)}
+            disabled={employees.length === 0 || isApiLoading}
+          >
+            {employees.length === 0 ? (
+              <option value="">Tidak ada karyawan</option>
+            ) : (
+              employees.map((emp) => (
+                <option key={emp.id} value={emp.id}>
+                  {emp.name}
+                </option>
+              ))
+            )}
+          </select>
+        </div>
+
+        <div className="rounded-lg bg-white p-4 shadow-sm dark:bg-slate-800">
+          <label
+            htmlFor="kpi-date"
+            className="mb-2 block text-sm font-medium text-slate-600 dark:text-slate-300"
+          >
+            Bulan Tahun KPI:
+          </label>
+          <input
+            type="month"
+            id="kpi-date"
+            className="w-full rounded-lg border-none bg-slate-100 p-3 text-slate-700 focus:ring-2 focus:ring-blue-500 focus:outline-none dark:bg-slate-700 dark:text-slate-200"
+            value={kpiDate.substring(0, 7)}
+            onChange={(e) => {
+              const selectedDate = e.target.value;
+              setKpiDate(`${selectedDate}-01`);
+            }}
+            disabled={isApiLoading}
+          />
+        </div>
       </div>
 
       <div id="calculator-tables-container" className="space-y-8">
