@@ -1,0 +1,42 @@
+version: "3.8"
+
+services:
+  kpi:
+    image: maxzycon/kpi-fe
+    container_name: kpi-fe
+    # uncomment this for local development
+    # build:
+    #   context: .
+    #   dockerfile: Dockerfile
+    # ports:
+    #   - "3000:3000"
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+    networks:
+      - traefik
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.kpife.rule=Host(`kpi.sastro.id`)
+      - traefik.http.routers.kpife.tls=true
+      - traefik.http.routers.kpife.tls.certresolver=letsencryptresolver
+      - traefik.http.middlewares.kpife-redirectscheme.redirectscheme.scheme=https
+      - traefik.http.middlewares.kpife-redirectscheme.redirectscheme.permanent=true
+      - traefik.http.services.kpife.loadbalancer.server.port=3000
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "wget",
+          "--no-verbose",
+          "--tries=1",
+          "--spider",
+          "http://localhost:3000",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+networks:
+  traefik:
+    external: true
