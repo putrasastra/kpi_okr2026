@@ -47,9 +47,8 @@ const handler = NextAuth({
       },
     }),
     GoogleProvider({
-      clientId:
-        "754426219325-3n398v5k68rsmm1h0a9jgja9clnhr7nv.apps.googleusercontent.com",
-      clientSecret: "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",
+      clientId: process.env.GOOGLE_CLIENT_ID || "",
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
     }),
   ],
 
